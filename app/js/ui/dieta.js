@@ -9,12 +9,12 @@ import { COMIDAS, PLANES, COMIDA_POR_ID, PLAN_POR_ID, recetas,
          cambiarIngrediente, nombreIngrediente, cuentaPorComida,
          faltaPorAnadir, recetasCubiertas, productosDe, textosDe,
          buscarParaReceta, resumenDieta, exportarRecetas, recetasTexto,
-         validarRecetas, importarRecetas, textoCantidad } from '../recetas.js?v=39';
-import { POR_ID, cantidad, alternar, sumar, anadirLibre } from '../estado.js?v=39';
-import { iconoHTML } from '../iconos.js?v=39';
-import { DIETA } from '../../datos/recetas-dieta.js?v=39';
-import { RECETAS_NOVIEMBRE } from '../../datos/recetas-noviembre.js?v=39';
-import { $, tap } from '../util.js?v=39';
+         validarRecetas, importarRecetas, textoCantidad } from '../recetas.js?v=40';
+import { POR_ID, cantidad, alternar, sumar, anadirLibre } from '../estado.js?v=40';
+import { iconoHTML } from '../iconos.js?v=40';
+import { DIETA } from '../../datos/recetas-dieta.js?v=40';
+import { RECETAS_NOVIEMBRE } from '../../datos/recetas-noviembre.js?v=40';
+import { $, tap } from '../util.js?v=40';
 
 let raiz;
 let pantalla = 'inicio';       // inicio | receta | falta

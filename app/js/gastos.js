@@ -14,12 +14,12 @@
    veces, la app lo señala para que lo añadas.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=39';
-import { POR_ID, PRODUCTOS } from './estado.js?v=39';
-import { aprenderDeTicket } from './precios.js?v=39';
-import { nuevoId, normalizar } from './util.js?v=39';
-import { unidadNormal } from './unidades.js?v=39';
-import { desdeTicket } from './despensa.js?v=39';
+import { datos, guardar } from './almacen.js?v=40';
+import { POR_ID, PRODUCTOS } from './estado.js?v=40';
+import { aprenderDeTicket } from './precios.js?v=40';
+import { nuevoId, normalizar } from './util.js?v=40';
+import { unidadNormal } from './unidades.js?v=40';
+import { desdeTicket } from './despensa.js?v=40';
 
 /* A partir de cuántas apariciones se sugiere catalogar */
 export const UMBRAL_SUGERENCIA = 3;

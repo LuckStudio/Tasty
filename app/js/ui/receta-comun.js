@@ -4,12 +4,12 @@
    su ingrediente principal), día y franja en texto.
    ============================================================ */
 
-import { POR_ID } from '../estado.js?v=39';
-import { colorDeReceta, aFecha, fechaISO, sumarDias, FRANJA_POR_ID } from '../menu.js?v=39';
-import { sanearFoto, slugReceta } from '../recetas.js?v=39';
-import { FOTOS_RECETAS } from '../../datos/fotos-recetas.js?v=39';
-import { iconoHTML } from '../iconos.js?v=39';
-import { esc } from '../util.js?v=39';
+import { POR_ID } from '../estado.js?v=40';
+import { colorDeReceta, aFecha, fechaISO, sumarDias, FRANJA_POR_ID } from '../menu.js?v=40';
+import { sanearFoto, slugReceta } from '../recetas.js?v=40';
+import { FOTOS_RECETAS } from '../../datos/fotos-recetas.js?v=40';
+import { iconoHTML } from '../iconos.js?v=40';
+import { esc } from '../util.js?v=40';
 
 /* Si una foto no existe (todavía no se ha subido), se quita y se ve el
    color de la receta. Escucha en captura porque «error» no sube. */

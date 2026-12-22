@@ -25,8 +25,8 @@
    superior). Desde Safari normal, no. En Android van siempre.
    ============================================================ */
 
-import { nuevoId } from './util.js?v=39';
-import { datos, guardar } from './almacen.js?v=39';
+import { nuevoId } from './util.js?v=40';
+import { datos, guardar } from './almacen.js?v=40';
 
 export const DIAS = [
   { id: 0, corto: 'D', nombre: 'Domingo' },

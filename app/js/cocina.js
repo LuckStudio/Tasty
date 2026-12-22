@@ -9,10 +9,10 @@
    datos.cocinadas[idReceta] = ['2026-11-16', '2026-11-02', …]  (las 12 últimas)
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=39';
-import { recetaPorId } from './recetas.js?v=39';
-import { descontarReceta } from './despensa.js?v=39';
-import { fechaISO, aFecha } from './menu.js?v=39';
+import { datos, guardar } from './almacen.js?v=40';
+import { recetaPorId } from './recetas.js?v=40';
+import { descontarReceta } from './despensa.js?v=40';
+import { fechaISO, aFecha } from './menu.js?v=40';
 
 const oyentes = new Set();
 export function suscribirCocinado(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }

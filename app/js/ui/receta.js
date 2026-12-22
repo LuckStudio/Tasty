@@ -4,18 +4,18 @@
    en letra grande y «Añadir al menú».
    ============================================================ */
 
-import { recetaPorId, editarReceta, nombreIngrediente, textoCantidad } from '../recetas.js?v=39';
-import { POR_ID } from '../estado.js?v=39';
-import { cantidadEscalada, anadirReceta, fechaISO, sumarDias, franjaDeReceta, mensajeNoCabe } from '../menu.js?v=39';
-import { disponibilidad, esFalta } from '../despensa.js?v=39';
-import { formatearCantidad } from '../unidades.js?v=39';
+import { recetaPorId, editarReceta, nombreIngrediente, textoCantidad } from '../recetas.js?v=40';
+import { POR_ID } from '../estado.js?v=40';
+import { cantidadEscalada, anadirReceta, fechaISO, sumarDias, franjaDeReceta, mensajeNoCabe } from '../menu.js?v=40';
+import { disponibilidad, esFalta } from '../despensa.js?v=40';
+import { formatearCantidad } from '../unidades.js?v=40';
 import { imagenReceta, puntoReceta, diaCorto, diaLargo, diaNumero, mesCorto, relativo, nombreFranja }
-  from './receta-comun.js?v=39';
-import { COMIDA_POR_ID } from '../recetas.js?v=39';
-import { personas } from '../hogar.js?v=39';
-import { costePorRacion } from '../menu.js?v=39';
-import { ultimaVezCocinada, vecesCocinada, textoHace } from '../cocina.js?v=39';
-import { esc, tap } from '../util.js?v=39';
+  from './receta-comun.js?v=40';
+import { COMIDA_POR_ID } from '../recetas.js?v=40';
+import { personas } from '../hogar.js?v=40';
+import { costePorRacion } from '../menu.js?v=40';
+import { ultimaVezCocinada, vecesCocinada, textoHace } from '../cocina.js?v=40';
+import { esc, tap } from '../util.js?v=40';
 
 let raiz = null, id = null, tab = 'ingredientes', raciones = null, volver = 'menu', cb = {};
 

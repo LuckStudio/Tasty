@@ -50,7 +50,8 @@ await test('descarta embeddings, tts, imagen, live y los que no generan contenid
     m('gemma-3-27b-it'), m('gemini-2.0-flash-exp'), m('gemini-flash-latest'),
     m('gemini-2.5-pro', ['countTokens'])
   ]);
-  assert.deepEqual(orden, ['gemini-2.5-flash']);
+  /* el alias «latest» queda el último, como red de seguridad */
+  assert.deepEqual(orden, ['gemini-2.5-flash', 'gemini-flash-latest']);
 });
 await test('varias fechas del mismo modelo cuentan una vez', () => {
   const orden = G.ordenarModelos([m('gemini-2.0-flash-001'), m('gemini-2.0-flash'), m('gemini-2.0-flash-lite')]);
@@ -123,7 +124,7 @@ await test('sin conexión da un error de red claro', async () => {
 await test('el modelo manual se prueba primero', async () => {
   G.guardarClave(CLAVE);
   G.fijarModeloManual('gemini-2.0-flash');
-  respuestas.push(ok({ models: [m('gemini-3-flash')] }));
+  respuestas.push(ok({ models: [m('gemini-3-flash'), m('gemini-2.0-flash')] }));
   respuestas.push(ok({ candidates: [{ content: { parts: [{ text: 'x' }] } }] }));
   const r = await G.generar({ partes: [{ text: 'x' }] });
   assert.equal(r.modelo, 'gemini-2.0-flash');
@@ -134,6 +135,62 @@ await test('si falla el listado pero hay modelo manual, se usa igualmente', asyn
   respuestas.push(ko(500));
   respuestas.push(ok({ candidates: [{ content: { parts: [{ text: 'x' }] } }] }));
   assert.equal((await G.generar({ partes: [{ text: 'x' }] })).modelo, 'gemini-2.0-flash');
+});
+
+const bien = (t = 'ok') => ok({ candidates: [{ content: { parts: [{ text: t }] } }] });
+await test('un nombre de modelo NUNCA visto se acepta y va por versión', () => {
+  assert.deepEqual(G.ordenarModelos([
+    m('gemini-3.8-flash'), m('gemini-4-hydrogen'), m('gemini-4-argon'), m('gemini-5-loquesea'),
+    m('gemini-3.8-flash-tts'), m('gemini-3.5-transcribe'), m('gemini-omni-1.2-flash'), m('gemini-robotics-er-2-preview')
+  ]), ['gemini-5-loquesea', 'gemini-4-hydrogen', 'gemini-4-argon', 'gemini-3.8-flash']);
+});
+await test('un modelo de pago (limit: 0) o sin acceso se salta y no se vuelve a probar', async () => {
+  G.guardarClave(CLAVE);
+  respuestas.push(ok({ models: [m('gemini-4-argon'), m('gemini-4-neon'), m('gemini-3.8-flash')] }));
+  respuestas.push(ko(429, 'Quota exceeded, limit: 0, model: x'), ko(403, 'no permission'), bien(), bien());
+  assert.equal((await G.generar({ partes: [{ text: 'x' }] })).modelo, 'gemini-3.8-flash');
+  llamadas = [];
+  await G.generar({ partes: [{ text: 'x' }] });
+  assert.equal(llamadas.length, 1);
+  assert.ok(llamadas[0].url.includes('gemini-3.8-flash'));
+});
+await test('un 400 propio de un modelo no corta: se prueba el siguiente', async () => {
+  G.guardarClave(CLAVE);
+  respuestas.push(ok({ models: [m('gemini-4-a'), m('gemini-3-flash')] }), ko(400, 'image input not supported'), bien());
+  assert.equal((await G.generar({ partes: [{ text: 'x' }] })).modelo, 'gemini-3-flash');
+});
+await test('con todos en pausa se intenta igualmente', async () => {
+  G.guardarClave(CLAVE);
+  respuestas.push(ok({ models: [m('gemini-3-flash')] }), ko(429, 'quota'), bien());
+  await assert.rejects(G.generar({ partes: [{ text: 'x' }] }), e => e.codigo === 'cuota');
+  assert.equal((await G.generar({ partes: [{ text: 'x' }] })).modelo, 'gemini-3-flash');
+});
+await test('un modelo fijado a mano que Google retira se olvida solo', async () => {
+  G.guardarClave(CLAVE); G.fijarModeloManual('gemini-1.5-flash');
+  respuestas.push(ok({ models: [m('gemini-3-flash')] }), bien());
+  assert.equal((await G.generar({ partes: [{ text: 'x' }] })).modelo, 'gemini-3-flash');
+  assert.equal(G.modeloManual(), '');
+});
+await test('activarClave: la rechazada no se guarda ni borra la anterior', async () => {
+  G.guardarClave(CLAVE);
+  respuestas.push(ko(400, 'API key not valid'));
+  const r = await G.activarClave('otraClaveInventada_0000000001');
+  assert.equal(r.ok, false);
+  assert.ok(G.claveEnmascarada().endsWith('7890'));
+  G.borrarClave(); respuestas.push(ko(400, 'API key not valid'));
+  await G.activarClave('otraClaveInventada_0000000001');
+  assert.equal(G.hayClave(), false);
+});
+await test('activarClave: sin internet la guarda y lo dice', async () => {
+  respuestas.push('red');
+  const r = await G.activarClave(CLAVE);
+  assert.equal(r.ok, true); assert.ok(r.pendiente); assert.equal(G.hayClave(), true);
+});
+await test('acepta claves pegadas con adornos y con punto', () => {
+  assert.equal(G.limpiarClave('  "' + CLAVE + '" '), CLAVE);
+  assert.equal(G.limpiarClave('GEMINI_API_KEY=' + CLAVE), CLAVE);
+  assert.ok(G.limpiarClave('AQ.ejemplo-falso_para.pruebas123'));
+  assert.equal(G.limpiarClave('<script>alert(1)</script>aaaaaaaaaaaa'), null);
 });
 
 console.log('Escáner');

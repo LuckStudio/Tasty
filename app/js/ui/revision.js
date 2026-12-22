@@ -14,13 +14,13 @@
    pasar al editor clásico lo decide quien lo abre (callbacks).
    ============================================================ */
 
-import { POR_ID, PRODUCTOS } from '../estado.js?v=39';
-import { TIENDA_POR_ID } from '../tiendas.js?v=39';
-import { buscarCandidatos } from '../escaner.js?v=39';
-import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=39';
-import { textosDe } from '../alias.js?v=39';
-import { iconoHTML } from '../iconos.js?v=39';
-import { normalizar, euros, esc, tap } from '../util.js?v=39';
+import { POR_ID, PRODUCTOS } from '../estado.js?v=40';
+import { TIENDA_POR_ID } from '../tiendas.js?v=40';
+import { buscarCandidatos } from '../escaner.js?v=40';
+import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=40';
+import { textosDe } from '../alias.js?v=40';
+import { iconoHTML } from '../iconos.js?v=40';
+import { normalizar, euros, esc, tap } from '../util.js?v=40';
 
 let e = null;   // estado de la revisión; null = cerrada
 
@@ -64,6 +64,18 @@ function avisoCuadre(b) {
   return ok
     ? `<p class="rv-cuadre rv-ok">Suma ${suma} · cuadra con el ticket</p>`
     : `<p class="rv-cuadre rv-mal">Suma ${suma} · el ticket dice ${euros(x.totalLeido)}. Puede faltar o sobrar una línea.</p>`;
+}
+
+/* Quién lo ha leído y qué se le ha escapado, sin adornos */
+function avisoLector(b) {
+  const x = b.escaneado;
+  if (!x || x.lector !== 'movil') return '';
+  const p = [];
+  if (x.avisoLector) p.push(`${esc(x.avisoLector)} Lo he leído en el móvil.`);
+  else p.push('Leído en el móvil: repasa los precios.');
+  if (x.sinPrecio?.length) p.push(`No distingo el precio de: ${x.sinPrecio.map(esc).join(' · ')}.`);
+  if (!x.fechaLeida) p.push('No distingo la fecha: he puesto la de hoy.');
+  return `<p class="rv-lector" role="status">${p.join(' ')}</p>`;
 }
 
 function tarjeta(l, i) {
@@ -129,6 +141,7 @@ function pintarLista(raiz) {
       <span>${c.solas} enlazadas solas</span>
     </div>
     ${avisoCuadre(b)}
+    ${avisoLector(b)}
     <div class="rv-tabs" role="tablist">
       <button role="tab" data-rv-tab="revisar" aria-selected="${e.filtro === 'revisar'}">Por revisar · ${c.pendientes}</button>
       <button role="tab" data-rv-tab="listas" aria-selected="${e.filtro === 'listas'}">Enlazadas · ${c.total - c.pendientes}</button>

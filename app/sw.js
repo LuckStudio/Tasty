@@ -24,7 +24,7 @@
    se borra la caché vieja y todos ven lo nuevo.
    ============================================================ */
 
-const VERSION = 'compra-v39';
+const VERSION = 'compra-v40';
 
 const ESENCIALES = [
   './',
@@ -35,99 +35,106 @@ const ESENCIALES = [
   './iconos/app-192.png',
   './fonts/inter.woff2',
   './fonts/space-grotesk.woff2',
-  './css/base.css?v=39',
-  './css/shell.css?v=39',
-  './css/grid.css?v=39',
-  './css/comprador.css?v=39',
-  './css/ficha.css?v=39',
-  './css/gastos.css?v=39',
-  './css/stats.css?v=39',
-  './css/admin.css?v=39',
-  './css/tiendas.css?v=39',
-  './css/listas.css?v=39',
-  './css/cesta.css?v=39',
-  './css/dieta.css?v=39',
-  './css/revision.css?v=39',
-  './css/historial.css?v=39',
-  './css/productos.css?v=39',
-  './css/ruta.css?v=39',
-  './css/cocina.css?v=39',
-  './css/tasty.css?v=39',
-  './js/alias.js?v=39',
-  './js/app.js?v=39',
-  './js/almacen.js?v=39',
-  './js/catalogo-edit.js?v=39',
-  './js/cantidad.js?v=39',
-  './js/busqueda.js?v=39',
-  './js/basicos.js?v=39',
-  './js/hogar.js?v=39',
-  './js/cocina.js?v=39',
-  './js/color.js?v=39',
-  './js/compra.js?v=39',
-  './js/datos-io.js?v=39',
-  './js/escaner.js?v=39',
-  './js/despensa.js?v=39',
-  './js/estado.js?v=39',
-  './js/fusion.js?v=39',
-  './js/gastos.js?v=39',
-  './js/gemini.js?v=39',
-  './js/historial.js?v=39',
-  './js/iconos.js?v=39',
-  './js/listas.js?v=39',
-  './js/menu.js?v=39',
-  './js/precios.js?v=39',
-  './js/recetas.js?v=39',
-  './js/recordatorios.js?v=39',
-  './js/reposicion.js?v=39',
-  './js/ruta.js?v=39',
-  './js/secciones.js?v=39',
-  './js/unidades.js?v=39',
-  './js/stats.js?v=39',
-  './js/tema.js?v=39',
-  './js/tiendas.js?v=39',
-  './js/ui/admin.js?v=39',
-  './js/ui/cesta.js?v=39',
-  './js/ui/cantidad.js?v=39',
-  './js/ui/bienvenida.js?v=39',
-  './js/ui/comprador.js?v=39',
-  './js/ui/dieta.js?v=39',
-  './js/ui/despensa.js?v=39',
-  './js/ui/escaner.js?v=39',
-  './js/ui/ficha.js?v=39',
-  './js/ui/gastos.js?v=39',
-  './js/ui/historial.js?v=39',
-  './js/ui/grid.js?v=39',
-  './js/ui/importar.js?v=39',
-  './js/ui/listas.js?v=39',
-  './js/ui/productos.js?v=39',
-  './js/ui/acaba.js?v=39',
-  './js/ui/hoy.js?v=39',
-  './js/ui/menu.js?v=39',
-  './js/ui/receta.js?v=39',
-  './js/ui/receta-comun.js?v=39',
-  './js/ui/precios-panel.js?v=39',
-  './js/ui/recordatorios.js?v=39',
-  './js/ui/resumen.js?v=39',
-  './js/ui/ruta.js?v=39',
-  './js/ui/revision.js?v=39',
-  './js/ui/stats.js?v=39',
-  './js/ui/ticket.js?v=39',
-  './js/ui/tienda.js?v=39',
-  './js/ui/tiendas.js?v=39',
-  './js/url.js?v=39',
-  './js/util.js?v=39',
-  './datos/catalogo.js?v=39',
-  './datos/categorias.js?v=39',
-  './datos/fotos-recetas.js?v=39',
-  './datos/iconos.js?v=39',
-  './datos/recetas-dieta.js?v=39',
-  './datos/recetas-noviembre.js?v=39',
-  './datos/secciones.js?v=39',
-  './datos/tiendas.js?v=39',
+  './css/base.css?v=40',
+  './css/shell.css?v=40',
+  './css/grid.css?v=40',
+  './css/comprador.css?v=40',
+  './css/ficha.css?v=40',
+  './css/gastos.css?v=40',
+  './css/stats.css?v=40',
+  './css/admin.css?v=40',
+  './css/tiendas.css?v=40',
+  './css/listas.css?v=40',
+  './css/cesta.css?v=40',
+  './css/dieta.css?v=40',
+  './css/revision.css?v=40',
+  './css/historial.css?v=40',
+  './css/productos.css?v=40',
+  './css/ruta.css?v=40',
+  './css/cocina.css?v=40',
+  './css/tasty.css?v=40',
+  './js/alias.js?v=40',
+  './js/app.js?v=40',
+  './js/almacen.js?v=40',
+  './js/catalogo-edit.js?v=40',
+  './js/cantidad.js?v=40',
+  './js/busqueda.js?v=40',
+  './js/basicos.js?v=40',
+  './js/hogar.js?v=40',
+  './js/cocina.js?v=40',
+  './js/color.js?v=40',
+  './js/compra.js?v=40',
+  './js/datos-io.js?v=40',
+  './js/escaner.js?v=40',
+  './js/lector-movil.js?v=40',
+  './js/ticket-texto.js?v=40',
+  './js/despensa.js?v=40',
+  './js/estado.js?v=40',
+  './js/fusion.js?v=40',
+  './js/gastos.js?v=40',
+  './js/gemini.js?v=40',
+  './js/historial.js?v=40',
+  './js/iconos.js?v=40',
+  './js/listas.js?v=40',
+  './js/menu.js?v=40',
+  './js/precios.js?v=40',
+  './js/recetas.js?v=40',
+  './js/recordatorios.js?v=40',
+  './js/reposicion.js?v=40',
+  './js/ruta.js?v=40',
+  './js/secciones.js?v=40',
+  './js/unidades.js?v=40',
+  './js/stats.js?v=40',
+  './js/tema.js?v=40',
+  './js/tiendas.js?v=40',
+  './js/ui/admin.js?v=40',
+  './js/ui/cesta.js?v=40',
+  './js/ui/cantidad.js?v=40',
+  './js/ui/bienvenida.js?v=40',
+  './js/ui/comprador.js?v=40',
+  './js/ui/dieta.js?v=40',
+  './js/ui/despensa.js?v=40',
+  './js/ui/escaner.js?v=40',
+  './js/ui/ficha.js?v=40',
+  './js/ui/gastos.js?v=40',
+  './js/ui/historial.js?v=40',
+  './js/ui/grid.js?v=40',
+  './js/ui/importar.js?v=40',
+  './js/ui/listas.js?v=40',
+  './js/ui/productos.js?v=40',
+  './js/ui/acaba.js?v=40',
+  './js/ui/hoy.js?v=40',
+  './js/ui/menu.js?v=40',
+  './js/ui/receta.js?v=40',
+  './js/ui/receta-comun.js?v=40',
+  './js/ui/precios-panel.js?v=40',
+  './js/ui/recordatorios.js?v=40',
+  './js/ui/resumen.js?v=40',
+  './js/ui/ruta.js?v=40',
+  './js/ui/revision.js?v=40',
+  './js/ui/stats.js?v=40',
+  './js/ui/ticket.js?v=40',
+  './js/ui/tienda.js?v=40',
+  './js/ui/tiendas.js?v=40',
+  './js/url.js?v=40',
+  './js/util.js?v=40',
+  './datos/catalogo.js?v=40',
+  './datos/categorias.js?v=40',
+  './datos/fotos-recetas.js?v=40',
+  './datos/iconos.js?v=40',
+  './datos/recetas-dieta.js?v=40',
+  './datos/recetas-noviembre.js?v=40',
+  './datos/secciones.js?v=40',
+  './datos/tiendas.js?v=40',
   './fonts/jetbrains-mono.woff2',
   './iconos/app-512.png',
   './iconos/app.svg'
 ];
+
+/* El lector de tickets del móvil (carpeta ocr/) pesa unos 6 MB: se guarda
+   aparte la primera vez que se usa y NO se borra al cambiar de versión.
+   Si algún día se actualizan esos archivos, hay que subir este número. */
+const LECTOR = 'tasty-lector-1';
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -146,7 +153,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(claves => Promise.all(
-        claves.filter(k => k !== VERSION).map(k => caches.delete(k))
+        claves.filter(k => k !== VERSION && k !== LECTOR).map(k => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -169,6 +176,18 @@ self.addEventListener('fetch', e => {
   /* El propio service worker nunca se cachea: si se congelase,
      no habría forma de publicar una versión nueva */
   if (req.url.includes('sw.js')) return;
+
+  /* Lector de tickets: primero lo guardado (son archivos que no cambian) */
+  if (new URL(req.url).pathname.includes('/ocr/')) {
+    e.respondWith(caches.open(LECTOR).then(async c => {
+      const guardado = await c.match(req);
+      if (guardado) return guardado;
+      const res = await fetch(req);
+      if (guardable(res)) c.put(req, res.clone()).catch(() => {});
+      return res;
+    }));
+    return;
+  }
 
   const esNavegacion = req.mode === 'navigate'
     || (req.headers.get('accept') || '').includes('text/html');

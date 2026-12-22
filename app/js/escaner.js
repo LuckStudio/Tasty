@@ -1,7 +1,12 @@
 /* ============================================================
    ESCÁNER DE TICKETS
    ------------------------------------------------------------
-   Foto(s) del ticket  ->  Gemini  ->  borrador de compra
+   Foto(s) del ticket  ->  lector  ->  borrador de compra
+
+   Hay dos lectores y se elige solo:
+     · Gemini, si el usuario ha puesto su clave (el más preciso)
+     · el del propio móvil, si no la hay o si Gemini falla
+       (js/lector-movil.js: gratis, sin clave y sin conexión)
 
    El resultado NO se guarda solo: se entrega como borrador al
    editor de compras, donde el usuario revisa línea a línea
@@ -15,8 +20,9 @@
      escanear()            todo el recorrido
    ============================================================ */
 
-import { generar } from './gemini.js?v=39';
-import { normalizar } from './util.js?v=39';
+import { generar, hayClave } from './gemini.js?v=40';
+import { leerEnElMovil } from './lector-movil.js?v=40';
+import { normalizar } from './util.js?v=40';
 
 /* ---------- lo que se le pide a Gemini ---------- */
 
@@ -280,9 +286,9 @@ export function aBorrador(lectura, { productos, tiendas, buscarAlias: memoria })
 
 /* ---------- imagen (solo navegador) ---------- */
 
-/* Reduce a 1600 px de lado largo y JPEG 85 %: más no mejora la
-   lectura y gasta cuota y datos móviles. */
-export async function prepararImagen(archivo, ladoMax = 1600) {
+/* Reduce a 2200 px de lado largo y JPEG 85 %: con menos, la letra de un
+   ticket largo no se distingue; más solo gasta datos móviles. */
+export async function prepararImagen(archivo, ladoMax = 2200) {
   const bmp = await createImageBitmap(archivo);
   const escala = Math.min(1, ladoMax / Math.max(bmp.width, bmp.height));
   const lienzo = document.createElement('canvas');
@@ -304,18 +310,51 @@ export async function prepararImagen(archivo, ladoMax = 1600) {
 
 /* ---------- recorrido completo ---------- */
 
-/* archivos: File[] (1 a 4 fotos del mismo ticket) */
+/* «Leer siempre en el móvil»: para quien no quiera enviar las fotos */
+const K_SOLO_MOVIL = 'tasty_leer_en_movil';
+export function soloMovil() { try { return localStorage.getItem(K_SOLO_MOVIL) === '1'; } catch { return false; } }
+export function fijarSoloMovil(si) {
+  try { si ? localStorage.setItem(K_SOLO_MOVIL, '1') : localStorage.removeItem(K_SOLO_MOVIL); } catch { /* nada */ }
+}
+
+/* archivos: File[] (1 a 4 fotos del mismo ticket). contexto.alProgreso(texto)
+   va contando por dónde va. */
 export async function escanear(archivos, contexto) {
   if (!archivos?.length) return { ok: false, error: 'No hay ninguna foto.' };
   if (archivos.length > 4) return { ok: false, error: 'Como mucho 4 fotos por ticket.' };
 
-  let imagenes;
-  try {
-    imagenes = await Promise.all([...archivos].map(a => prepararImagen(a)));
-  } catch {
-    return { ok: false, error: 'No he podido abrir la foto. Prueba con otra.' };
+  let avisoLector = '';
+  if (hayClave() && !soloMovil()) {
+    try {
+      contexto.alProgreso?.('Leyendo el ticket con Gemini…');
+      const r = await conGemini(archivos);
+      if (r.lectura.ok) return entregar(r.lectura, contexto, { modelo: r.modelo });
+      avisoLector = r.lectura.error;
+    } catch (e) {
+      avisoLector = e.message || 'Gemini no ha funcionado.';
+    }
+    contexto.alProgreso?.('Gemini no ha podido. Leyendo en el móvil…');
   }
 
+  /* Sin clave, o Gemini no ha podido: se lee aquí mismo */
+  let bruto;
+  try {
+    bruto = await leerEnElMovil(archivos, {
+      tiendas: contexto.tiendas.map(t => t.nombre), alProgreso: contexto.alProgreso });
+  } catch {
+    const e = 'No he podido leer la foto. La primera vez hace falta internet para preparar el lector.';
+    return { ok: false, error: avisoLector ? `${avisoLector} ${e}` : e };
+  }
+  const lectura = normalizarLectura(JSON.stringify(bruto));
+  if (!lectura.ok) {
+    return { ok: false, codigo: 'ilegible',
+      error: `${avisoLector ? avisoLector + ' ' : ''}No he distinguido ningún artículo. Prueba con el ticket estirado, entero en la foto y con buena luz.` };
+  }
+  return entregar(lectura, contexto, { modelo: 'movil', avisoLector, sinPrecio: bruto.sinPrecio.slice(0, 5) });
+}
+
+async function conGemini(archivos) {
+  const imagenes = await Promise.all([...archivos].map(a => prepararImagen(a)));
   const { texto, modelo } = await generar({
     partes: [
       { text: INSTRUCCIONES },
@@ -323,9 +362,11 @@ export async function escanear(archivos, contexto) {
     ],
     esquema: ESQUEMA
   });
+  return { lectura: normalizarLectura(texto), modelo };
+}
 
-  const lectura = normalizarLectura(texto);
-  if (!lectura.ok) return lectura;
-
-  return { ok: true, modelo, lectura, borrador: aBorrador(lectura, contexto) };
+function entregar(lectura, contexto, { modelo, avisoLector = '', sinPrecio = [] }) {
+  const borrador = aBorrador(lectura, contexto);
+  Object.assign(borrador.escaneado, { lector: modelo === 'movil' ? 'movil' : 'gemini', avisoLector, sinPrecio });
+  return { ok: true, modelo, lectura, borrador };
 }
