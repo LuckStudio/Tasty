@@ -6,11 +6,11 @@
    a la lista de la compra, sin duplicar si ya estaba.
    ============================================================ */
 
-import { PRODUCTOS, POR_ID } from '../estado.js?v=41';
-import { stockDe, aLaLista } from '../despensa.js?v=41';
-import { tocaHoy } from '../menu.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { normalizar, esc, tap } from '../util.js?v=41';
+import { PRODUCTOS, POR_ID } from '../estado.js?v=42';
+import { stockDe, aLaLista } from '../despensa.js?v=42';
+import { tocaHoy } from '../menu.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { normalizar, esc, tap } from '../util.js?v=42';
 
 let fab = null, fondo = null;
 let nivel = 'acaba', q = '', elegidos = new Set();

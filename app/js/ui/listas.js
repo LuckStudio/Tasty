@@ -4,8 +4,8 @@
 
 import { listas, listaActiva, cambiarA, crearLista, renombrarLista,
          borrarLista, vaciarLista, copiarA, cuantosEn, EMOJIS }
-  from '../listas.js?v=41';
-import { $, tap, esc } from '../util.js?v=41';
+  from '../listas.js?v=42';
+import { $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let editando = null;          // id, 'nueva' o null

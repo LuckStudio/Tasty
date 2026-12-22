@@ -2,26 +2,30 @@
    MENÚ SEMANAL (pantalla 02) Y SELECTOR DE RECETA (pantalla 03)
    ------------------------------------------------------------
    Calendario de la semana con desayuno, comida y cena. Las recetas
-   se asignan A MANO: nada se planifica solo. Una franja puede tener
+   se asignan a mano; si se pide, la app PROPONE los huecos que faltan, y
+   nada se guarda hasta aceptarlo. Una franja puede tener
    varias recetas y un número de raciones.
    ============================================================ */
 
-import { recetas as todasLasRecetas, recetaPorId } from '../recetas.js?v=41';
+import { recetas as todasLasRecetas, recetaPorId } from '../recetas.js?v=42';
 import { FRANJAS, diaDe, recetasDeFranja, anadirReceta, quitarReceta, marcarCocinado, fijarRaciones,
          marcarFuera, copiarDia, copiarSemana, vaciarDia, semana, lunesDe, sumarDias, fechaISO,
          bloqueDe, consolidarSemana, faltasALaLista, disponibilidadReceta, FRANJA_POR_ID, cabeEnFranja, costeDe }
-  from '../menu.js?v=41';
+  from '../menu.js?v=42';
 import { imagenReceta, puntoReceta, diaCorto, diaLargo, diaNumero, mesCorto, nombreFranja,
-         pregunta, etiquetaDisponibilidad } from './receta-comun.js?v=41';
-import { personas } from '../hogar.js?v=41';
-import { ultimaVezCocinada, textoHace } from '../cocina.js?v=41';
-import { normalizar, esc, tap } from '../util.js?v=41';
+         pregunta, etiquetaDisponibilidad } from './receta-comun.js?v=42';
+import { personas } from '../hogar.js?v=42';
+import { ultimaVezCocinada, textoHace } from '../cocina.js?v=42';
+import { proponerSemana, huecos, candidatas } from '../proponer.js?v=42';
+import { normalizar, esc, tap } from '../util.js?v=42';
 
 /* Los tres platos principales van en columnas; la merienda, en una franja fina debajo */
 const PRINCIPALES = ['desayuno', 'comida', 'cena'];
 
 let raiz = null, ancla = fechaISO(), cb = {};
 let sel = null;     // selector abierto: { fecha, franja, filtro, q, elegida, raciones }
+
+let prop = null;    // propuesta sin guardar: { franjas, platos: Map('fecha|franja' -> id de receta) }
 
 export function iniciarMenu(nodo, callbacks) {
   raiz = nodo; cb = callbacks;
@@ -31,9 +35,13 @@ export function iniciarMenu(nodo, callbacks) {
 
     if (sel) { clicSelector(t); return; }
 
-    if (t.closest('#mn-ant')) { tap(); ancla = sumarDias(ancla, -7); pintarMenu(); return; }
-    if (t.closest('#mn-sig')) { tap(); ancla = sumarDias(ancla, 7); pintarMenu(); return; }
-    if (t.closest('#mn-hoy')) { tap(); ancla = fechaISO(); pintarMenu(); return; }
+    if (t.closest('#mn-proponer')) { tap(); elegirPropuesta(); return; }
+    if (t.closest('#mn-otra')) { tap(); proponer(prop.franjas); return; }
+    if (t.closest('#mn-descartar')) { tap(); prop = null; pintarMenu(); return; }
+    if (t.closest('#mn-aceptar')) { tap(); aceptarPropuesta(); return; }
+    if (t.closest('#mn-ant')) { tap(); prop = null; ancla = sumarDias(ancla, -7); pintarMenu(); return; }
+    if (t.closest('#mn-sig')) { tap(); prop = null; ancla = sumarDias(ancla, 7); pintarMenu(); return; }
+    if (t.closest('#mn-hoy')) { tap(); prop = null; ancla = fechaISO(); pintarMenu(); return; }
     if (t.closest('#mn-recetas')) { cb.alRecetas(); return; }
     if (t.closest('#mn-copiar')) { copiarSemanaPasada(); return; }
     if (t.closest('#mn-generar')) { generarLista(); return; }
@@ -41,7 +49,9 @@ export function iniciarMenu(nodo, callbacks) {
     const celda = t.closest('[data-mn-celda]');
     if (celda) {
       const [fecha, franja] = celda.dataset.mnCelda.split('|');
-      tap(); abrirCelda(fecha, franja);
+      tap();
+      if (prop) { if (prop.platos.has(celda.dataset.mnCelda)) cambiarPropuesto(fecha, franja); return; }
+      abrirCelda(fecha, franja);
     }
   });
 
@@ -66,6 +76,9 @@ function celdaHTML(fecha, franja, enBloque) {
   const atrib = `data-mn-celda="${fecha}|${franja}"`;
   const fina = franja === 'merienda' ? ' mn-fina' : '';        // la merienda ocupa una franja fina bajo el día
   if (d.fuera[franja]) return `<button class="mn-celda mn-fuera${fina}" ${atrib}>${nombreFranja(franja)} fuera</button>`;
+  const propuesta = prop && recetaPorId(prop.platos.get(`${fecha}|${franja}`));
+  if (propuesta) return `<button class="mn-celda mn-prop${fina}" ${atrib} aria-label="Propuesta: ${esc(propuesta.nombre)}. Tocar para cambiarla">${fina ? '<small class="mn-etq">MERIENDA</small>' : ''}
+    <span class="mn-rec">${puntoReceta(propuesta)}<span>${esc(propuesta.nombre)}</span></span></button>`;
   if (!rs.length) return `<button class="mn-celda mn-vacia${fina}" ${atrib} aria-label="Añadir receta: ${diaLargo(fecha)} ${nombreFranja(franja).toLowerCase()}">${fina ? '+ Merienda' : '+'}</button>`;
   return `<button class="mn-celda ${enBloque ? 'mn-bloque' : ''}${fina}" ${atrib}>${fina ? '<small class="mn-etq">MERIENDA</small>' : ''}
     ${rs.map(x => `<span class="mn-rec${x.cocinada ? ' mn-hecha' : ''}">${x.cocinada ? '<i class="mn-ok" aria-label="Cocinada">✓</i>' : puntoReceta(x.receta)}<span>${esc(x.receta.nombre)}${x.raciones !== personas() ? ` <small>×${x.raciones}</small>` : ''}</span></span>`).join('')}</button>`;
@@ -101,6 +114,8 @@ export function pintarMenu() {
     </div>
     <p class="mn-leyenda"><i class="mn-cuadro" aria-hidden="true"></i>Bloque de cocina del ${diaLargo(base)} por la tarde</p>
     ${costeSemana(dias)}
+    ${!prop && huecos(dias, PRINCIPALES).length ? `
+    <div class="mn-acciones mn-proponer"><button class="btn-secundario" id="mn-proponer">Proponer lo que falta</button></div>` : ''}
 
     <div class="mn-tabla" role="grid" aria-label="Menú de la semana">
       <div class="mn-cols" aria-hidden="true"><span></span>${PRINCIPALES.map(f => `<span>${esc(FRANJA_POR_ID[f].corto)}</span>`).join('')}</div>
@@ -112,11 +127,77 @@ export function pintarMenu() {
         </div>`).join('')}
     </div>
 
+    ${prop ? pieDePropuesta() : `
     <div class="mn-acciones">
       <button class="btn-secundario" id="mn-copiar">Copiar semana pasada</button>
       <button class="btn-principal" id="mn-generar">Generar lista</button>
     </div>
-    <div class="rt-extras"><button class="rv-link" id="mn-recetas">Ver todas las recetas</button></div>`;
+    <div class="rt-extras"><button class="rv-link" id="mn-recetas">Ver todas las recetas</button></div>`}`;
+}
+
+/* ---------- proponer la semana ---------- */
+
+function elegirPropuesta() {
+  const dias = semana(ancla);
+  const opcion = (texto, franjas) => ({ texto, n: huecos(dias, franjas).length, franjas });
+  document.dispatchEvent(new CustomEvent('abrir-hoja', { detail: {
+    titulo: '¿Qué quieres que proponga?',
+    opciones: [
+      ...[opcion('Comidas y cenas', ['comida', 'cena']),
+        opcion('Desayunos, comidas y cenas', PRINCIPALES),
+        opcion('Todo, también las meriendas', [...PRINCIPALES, 'merienda'])]
+        .filter(o => o.n).map(o => ({ texto: o.texto,
+          nota: `${o.n} ${o.n === 1 ? 'hueco' : 'huecos'} desde ahora. Lo que ya has puesto no se toca`,
+          accion: () => proponer(o.franjas) })),
+      { texto: 'Cancelar' }] } }));
+}
+
+function proponer(franjas) {
+  const p = proponerSemana(semana(ancla), franjas);
+  if (!p.length) { document.dispatchEvent(new CustomEvent('aviso', { detail: 'No hay recetas para esos huecos' })); return; }
+  prop = { franjas, platos: new Map(p.map(x => [`${x.fecha}|${x.franja}`, x.id])) };
+  pintarMenu();
+}
+
+/* Un plato de la propuesta no convence: se cambia solo ese */
+function cambiarPropuesto(fecha, franja) {
+  const k = `${fecha}|${franja}`, actual = prop.platos.get(k);
+  document.dispatchEvent(new CustomEvent('abrir-hoja', { detail: {
+    titulo: `${diaLargo(fecha)} ${diaNumero(fecha)} · ${nombreFranja(franja).toLowerCase()}`,
+    opciones: [
+      ...candidatas(franja).filter(r => r.id !== actual).map(r => ({ texto: r.nombre,
+        nota: [...prop.platos.values()].includes(r.id) ? 'Ya sale otro día' : undefined,
+        accion: () => { if (prop) { prop.platos.set(k, r.id); pintarMenu(); } } })),
+      { texto: 'Dejar este hueco vacío', peligro: true,
+        accion: () => { if (prop) { prop.platos.delete(k); if (!prop.platos.size) prop = null; pintarMenu(); } } },
+      { texto: 'Dejarlo como está' }] } }));
+}
+
+function pieDePropuesta() {
+  const cortas = prop.franjas.filter(s => {
+    const ids = [...prop.platos].filter(([k]) => k.endsWith(`|${s}`)).map(([, id]) => id);
+    return new Set(ids).size < ids.length;
+  }).map(s => `${candidatas(s).length} ${nombreFranja(s).toLowerCase()}${candidatas(s).length === 1 ? '' : 's'}`);
+  const n = prop.platos.size;
+  return `
+    <div class="rv-pie mn-pie-prop" role="status">
+      <p>${n} ${n === 1 ? 'plato propuesto' : 'platos propuestos'}, sin guardar todavía. Toca uno para cambiarlo.${
+        cortas.length ? ` Se repite alguno porque solo tienes ${cortas.join(', ').replace(/, ([^,]*)$/, ' y $1')}.` : ''}</p>
+      <button class="btn-principal" id="mn-aceptar">Guardar en el menú</button>
+      <div class="mn-acciones"><button class="btn-secundario" id="mn-otra">Otra propuesta</button>
+        <button class="btn-secundario" id="mn-descartar">Descartar</button></div>
+    </div>`;
+}
+
+function aceptarPropuesta() {
+  let n = 0;
+  for (const [k, id] of prop.platos) {
+    const [f, s] = k.split('|');
+    if (!recetasDeFranja(f, s).length && anadirReceta(f, s, id).ok) n++;
+  }
+  prop = null;
+  document.dispatchEvent(new CustomEvent('aviso', { detail: `${n} ${n === 1 ? 'plato añadido' : 'platos añadidos'} al menú` }));
+  pintarMenu();
 }
 
 /* ---------- acciones de una celda ---------- */
@@ -283,5 +364,5 @@ function clicSelector(t) {
 }
 
 /* Al salir de la pestaña se cierra el selector, para volver al calendario */
-export function reiniciarMenu() { sel = null; }
+export function reiniciarMenu() { sel = null; prop = null; }
 export function fechaDelMenu(f) { ancla = f; }

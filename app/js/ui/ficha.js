@@ -3,30 +3,30 @@
    Precios por supermercado, comparativa y preferencia
    ============================================================ */
 
-import { POR_ID, cantidad, sumar, alternar } from '../estado.js?v=41';
+import { POR_ID, cantidad, sumar, alternar } from '../estado.js?v=42';
 import { preciosDe, guardarPrecio, borrarPrecio, preferencias,
          alternarPreferencia, moverPreferencia, calcularBase, aNumero,
          formatoBase, FORMATOS, NOMBRE_BASE, DIAS_VIEJO,
          equivalentes, enlazarEquivalente, desenlazarEquivalente,
-         masBaratoQue, marcaDe, fijarMarca } from '../precios.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { CAT_POR_ID } from '../../datos/categorias.js?v=41';
-import { PRODUCTOS } from '../estado.js?v=41';
-import { historialHTML } from './stats.js?v=41';
+         masBaratoQue, marcaDe, fijarMarca } from '../precios.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { CAT_POR_ID } from '../../datos/categorias.js?v=42';
+import { PRODUCTOS } from '../estado.js?v=42';
+import { historialHTML } from './stats.js?v=42';
 import { periodicidad, fijarPeriodicidad, textoOrigen, ultimaCompra,
-         diasDesde } from '../reposicion.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { datos } from '../almacen.js?v=41';
-import { editarProducto } from '../catalogo-edit.js?v=41';
-import { SECCIONES, seccionDe, SECCION_POR_ID } from '../secciones.js?v=41';
-import { textosDe as textosDeTicket } from '../alias.js?v=41';
-import { recetas as todasLasRecetas } from '../recetas.js?v=41';
-import { serie, tendencia } from '../historial.js?v=41';
-import { fusionarProductos } from '../fusion.js?v=41';
-import { stockDe, textoStock } from '../despensa.js?v=41';
-import { esBasico, fijarBasico } from '../basicos.js?v=41';
-import { editarStock } from './despensa.js?v=41';
-import { euros, esc, normalizar, $, tap } from '../util.js?v=41';
+         diasDesde } from '../reposicion.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { datos } from '../almacen.js?v=42';
+import { editarProducto } from '../catalogo-edit.js?v=42';
+import { SECCIONES, seccionDe, SECCION_POR_ID } from '../secciones.js?v=42';
+import { textosDe as textosDeTicket } from '../alias.js?v=42';
+import { recetas as todasLasRecetas } from '../recetas.js?v=42';
+import { serie, tendencia } from '../historial.js?v=42';
+import { fusionarProductos } from '../fusion.js?v=42';
+import { stockDe, textoStock } from '../despensa.js?v=42';
+import { esBasico, fijarBasico } from '../basicos.js?v=42';
+import { editarStock } from './despensa.js?v=42';
+import { euros, esc, normalizar, $, tap } from '../util.js?v=42';
 
 let fondo, cuerpo, idActual = null, formAbierto = false, tiendaForm = null;
 let fusionando = false, qFusion = '';

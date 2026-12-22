@@ -7,11 +7,11 @@
    y que decidas tú.
    ============================================================ */
 
-import { estado, POR_ID } from '../estado.js?v=41';
-import { cestaOptima } from '../precios.js?v=41';
-import { TIENDA_POR_ID, hayFavoritas } from '../tiendas.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { euros, tap, esc } from '../util.js?v=41';
+import { estado, POR_ID } from '../estado.js?v=42';
+import { cestaOptima } from '../precios.js?v=42';
+import { TIENDA_POR_ID, hayFavoritas } from '../tiendas.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { euros, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let detalle = null;       // id de tienda cuyo desglose se ve

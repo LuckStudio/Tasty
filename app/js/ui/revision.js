@@ -14,13 +14,13 @@
    pasar al editor clásico lo decide quien lo abre (callbacks).
    ============================================================ */
 
-import { POR_ID, PRODUCTOS } from '../estado.js?v=41';
-import { TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { buscarCandidatos } from '../escaner.js?v=41';
-import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=41';
-import { textosDe } from '../alias.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { normalizar, euros, esc, tap } from '../util.js?v=41';
+import { POR_ID, PRODUCTOS } from '../estado.js?v=42';
+import { TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { buscarCandidatos } from '../escaner.js?v=42';
+import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=42';
+import { textosDe } from '../alias.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { normalizar, euros, esc, tap } from '../util.js?v=42';
 
 let e = null;   // estado de la revisión; null = cerrada
 

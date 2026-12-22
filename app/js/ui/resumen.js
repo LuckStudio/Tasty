@@ -5,16 +5,16 @@
    ============================================================ */
 
 import { estado, seleccionados, sumar, quitar, quitarLibre,
-         anadirLibre, totalArticulos, fijarAgrupacion, necesidadDe } from '../estado.js?v=41';
-import { cantidadLegible } from '../unidades.js?v=41';
-import { CATEGORIAS } from '../../datos/categorias.js?v=41';
-import { TIENDA_POR_ID, TIENDAS } from '../tiendas.js?v=41';
+         anadirLibre, totalArticulos, fijarAgrupacion, necesidadDe } from '../estado.js?v=42';
+import { cantidadLegible } from '../unidades.js?v=42';
+import { CATEGORIAS } from '../../datos/categorias.js?v=42';
+import { TIENDA_POR_ID, TIENDAS } from '../tiendas.js?v=42';
 import { estimarLista, compararTiendas, tiendaPreferida,
-         preciosDe, marcaDe } from '../precios.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
+         preciosDe, marcaDe } from '../precios.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
 import { urgenciaDe, fijarUrgencia, textoUrgencia, nivelUrgencia,
-         urgentes } from '../reposicion.js?v=41';
-import { euros, tap, esc, diaLocal } from '../util.js?v=41';
+         urgentes } from '../reposicion.js?v=42';
+import { euros, tap, esc, diaLocal } from '../util.js?v=42';
 
 let raiz;
 

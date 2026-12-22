@@ -9,14 +9,14 @@
    supermercado y dejar la base de precios hecha.
    ============================================================ */
 
-import { PRODUCTOS, POR_ID } from '../estado.js?v=41';
+import { PRODUCTOS, POR_ID } from '../estado.js?v=42';
 import { preciosDe, guardarPrecio, borrarPrecio, calcularBase,
          aNumero, formatoBase, FORMATOS, NOMBRE_BASE, DIAS_VIEJO,
-         preferencias, alternarPreferencia } from '../precios.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID, colorTienda } from '../tiendas.js?v=41';
-import { CATEGORIAS, CAT_POR_ID } from '../../datos/categorias.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { normalizar, euros, $, tap, esc } from '../util.js?v=41';
+         preferencias, alternarPreferencia } from '../precios.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID, colorTienda } from '../tiendas.js?v=42';
+import { CATEGORIAS, CAT_POR_ID } from '../../datos/categorias.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { normalizar, euros, $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let tienda = null;          // tienda sobre la que se trabaja

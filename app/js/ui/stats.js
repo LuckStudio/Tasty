@@ -4,11 +4,11 @@
 
 import { PERIODOS, resumen, porMes, porCategoria, porTienda,
          topProductos, historialPrecio, categoriasSinDatos,
-         claveMes } from '../stats.js?v=41';
-import { POR_ID } from '../estado.js?v=41';
-import { TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { euros, esc } from '../util.js?v=41';
+         claveMes } from '../stats.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { euros, esc } from '../util.js?v=42';
 
 let periodo = 'tres';
 

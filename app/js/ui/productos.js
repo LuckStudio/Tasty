@@ -5,14 +5,14 @@
    añadir a la lista con un toque.
    ============================================================ */
 
-import { PRODUCTOS, cantidad, sumar } from '../estado.js?v=41';
-import { preciosDe, SUFIJO_BASE } from '../precios.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { SECCIONES, seccionDe } from '../secciones.js?v=41';
-import { buscarProductos, textoFormato } from '../busqueda.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { stockDe, textoStock } from '../despensa.js?v=41';
-import { esc, tap } from '../util.js?v=41';
+import { PRODUCTOS, cantidad, sumar } from '../estado.js?v=42';
+import { preciosDe, SUFIJO_BASE } from '../precios.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { SECCIONES, seccionDe } from '../secciones.js?v=42';
+import { buscarProductos, textoFormato } from '../busqueda.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { stockDe, textoStock } from '../despensa.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let raiz = null;
 const f = { texto: '', tienda: null, seccion: null, orden: 'nombre' };

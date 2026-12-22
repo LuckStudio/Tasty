@@ -15,14 +15,14 @@
    repartir ids nuevos, no para clasificar.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=41';
-import { reconstruirCatalogo, catalogoCompleto, POR_ID } from './estado.js?v=41';
-import { CATALOGO, CATALOGO_VERSION } from '../datos/catalogo.js?v=41';
-import { CATEGORIAS, CAT_POR_ID } from '../datos/categorias.js?v=41';
-import { TIENDAS } from './tiendas.js?v=41';
-import { preferencias } from './precios.js?v=41';
-import { reconstruirTiendas } from './tiendas.js?v=41';
-import { slug, rutaIcono, normalizar, limpiarDeFuera } from './util.js?v=41';
+import { datos, guardar } from './almacen.js?v=42';
+import { reconstruirCatalogo, catalogoCompleto, POR_ID } from './estado.js?v=42';
+import { CATALOGO, CATALOGO_VERSION } from '../datos/catalogo.js?v=42';
+import { CATEGORIAS, CAT_POR_ID } from '../datos/categorias.js?v=42';
+import { TIENDAS } from './tiendas.js?v=42';
+import { preferencias } from './precios.js?v=42';
+import { reconstruirTiendas } from './tiendas.js?v=42';
+import { slug, rutaIcono, normalizar, limpiarDeFuera } from './util.js?v=42';
 
 const oyentes = new Set();
 export function suscribirCatalogo(fn) {

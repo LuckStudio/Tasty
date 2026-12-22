@@ -16,12 +16,12 @@
    No codifica nada real.
    ============================================================ */
 
-import { TIENDA_POR_ID, colorTienda, inicialesTienda } from '../tiendas.js?v=41';
-import { datos } from '../almacen.js?v=41';
-import { POR_ID } from '../estado.js?v=41';
-import { preciosDe, SUFIJO_BASE } from '../precios.js?v=41';
-import { cambioDeLinea } from '../historial.js?v=41';
-import { euros, esc } from '../util.js?v=41';
+import { TIENDA_POR_ID, colorTienda, inicialesTienda } from '../tiendas.js?v=42';
+import { datos } from '../almacen.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { preciosDe, SUFIJO_BASE } from '../precios.js?v=42';
+import { cambioDeLinea } from '../historial.js?v=42';
+import { euros, esc } from '../util.js?v=42';
 
 /* Cambios de precio de un ticket frente a la compra anterior de cada producto */
 export function cambiosDeTicket(t) {

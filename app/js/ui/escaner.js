@@ -10,9 +10,9 @@
 import { hayClave, activarClave, borrarClave, claveEnmascarada, limpiarClave,
          modeloManual, fijarModeloManual, ultimoModeloUsado, nombreBonito,
          modelosEnCache, modelosDisponibles, probar }
-  from '../gemini.js?v=41';
-import { soloMovil, fijarSoloMovil } from '../escaner.js?v=41';
-import { esc, tap, $ } from '../util.js?v=41';
+  from '../gemini.js?v=42';
+import { soloMovil, fijarSoloMovil } from '../escaner.js?v=42';
+import { esc, tap, $ } from '../util.js?v=42';
 
 let estadoClave = null;      // { tipo: 'ok'|'error'|'cargando', texto }
 let editandoClave = false;

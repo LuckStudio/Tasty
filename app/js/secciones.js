@@ -15,9 +15,9 @@
    añade al final, así nunca desaparece un producto.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=41';
+import { datos, guardar } from './almacen.js?v=42';
 import { SECCIONES, SECCION_DE_CATEGORIA, SECCION_POR_ID, SIN_SECCION }
-  from '../datos/secciones.js?v=41';
+  from '../datos/secciones.js?v=42';
 
 export { SECCIONES, SECCION_POR_ID, SIN_SECCION };
 

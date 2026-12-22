@@ -11,9 +11,9 @@
    vean los cambios sin recargar la página.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=41';
-import { TIENDAS_BASE, TIENDA_LIBRE, COLORES_TIENDA } from '../datos/tiendas.js?v=41';
-import { slug } from './util.js?v=41';
+import { datos, guardar } from './almacen.js?v=42';
+import { TIENDAS_BASE, TIENDA_LIBRE, COLORES_TIENDA } from '../datos/tiendas.js?v=42';
+import { slug } from './util.js?v=42';
 
 export { TIENDA_LIBRE, COLORES_TIENDA };
 

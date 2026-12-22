@@ -10,8 +10,8 @@
    errores y hacía cientos de peticiones inútiles.
    ============================================================ */
 
-import { slug, rutaIcono, esc } from './util.js?v=41';
-import { SET_ICONOS } from '../datos/iconos.js?v=41';
+import { slug, rutaIcono, esc } from './util.js?v=42';
+import { SET_ICONOS } from '../datos/iconos.js?v=42';
 
 /* Si un SVG declarado no está en el servidor, se apunta para no
    volver a pedirlo durante esta sesión */

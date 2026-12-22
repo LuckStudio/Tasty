@@ -11,11 +11,11 @@
    ahí desde el primer día, solo hay que leerlo.
    ============================================================ */
 
-import { datos } from './almacen.js?v=41';
-import { mesLocal } from './util.js?v=41';
-import { POR_ID } from './estado.js?v=41';
-import { CAT_POR_ID, CATEGORIAS } from '../datos/categorias.js?v=41';
-import { TIENDA_POR_ID } from './tiendas.js?v=41';
+import { datos } from './almacen.js?v=42';
+import { mesLocal } from './util.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { CAT_POR_ID, CATEGORIAS } from '../datos/categorias.js?v=42';
+import { TIENDA_POR_ID } from './tiendas.js?v=42';
 
 export const PERIODOS = [
   { id: 'mes',  nombre: 'Este mes',  meses: 0 },

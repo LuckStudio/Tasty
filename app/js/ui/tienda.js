@@ -5,11 +5,11 @@
    y estima el total con sus precios. Se recuerda la última usada.
    ============================================================ */
 
-import { compraActual } from '../compra.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID, inicialesTienda } from '../tiendas.js?v=41';
+import { compraActual } from '../compra.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID, inicialesTienda } from '../tiendas.js?v=42';
 import { estimarLineas, ordenarTiendas, ultimaTienda, ultimaVez, textoHace, resumenRuta }
-  from '../ruta.js?v=41';
-import { euros, esc, tap } from '../util.js?v=41';
+  from '../ruta.js?v=42';
+import { euros, esc, tap } from '../util.js?v=42';
 
 let raiz = null, elegida = null, cb = {};
 

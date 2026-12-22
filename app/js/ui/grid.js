@@ -4,13 +4,13 @@
    ============================================================ */
 
 import { PRODUCTOS, cantidad, alternar, sumar, estado, anadirLibre }
-  from '../estado.js?v=41';
-import { CATEGORIAS, FRECUENCIAS } from '../../datos/categorias.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
+  from '../estado.js?v=42';
+import { CATEGORIAS, FRECUENCIAS } from '../../datos/categorias.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
 import { sugerencias, descartarSugerencia, periodicidad,
-         textoOrigen } from '../reposicion.js?v=41';
-import { masBaratoQue } from '../precios.js?v=41';
-import { normalizar, tap, esc } from '../util.js?v=41';
+         textoOrigen } from '../reposicion.js?v=42';
+import { masBaratoQue } from '../precios.js?v=42';
+import { normalizar, tap, esc } from '../util.js?v=42';
 
 let raiz, busqueda = '';
 const plegadas = new Set(

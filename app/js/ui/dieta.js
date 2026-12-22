@@ -9,12 +9,13 @@ import { COMIDAS, PLANES, COMIDA_POR_ID, PLAN_POR_ID, recetas,
          cambiarIngrediente, nombreIngrediente, cuentaPorComida,
          faltaPorAnadir, recetasCubiertas, productosDe, textosDe,
          buscarParaReceta, resumenDieta, exportarRecetas, recetasTexto,
-         validarRecetas, importarRecetas, textoCantidad } from '../recetas.js?v=41';
-import { POR_ID, cantidad, alternar, sumar, anadirLibre } from '../estado.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { DIETA } from '../../datos/recetas-dieta.js?v=41';
-import { RECETAS_NOVIEMBRE } from '../../datos/recetas-noviembre.js?v=41';
-import { $, tap, esc } from '../util.js?v=41';
+         validarRecetas, importarRecetas, textoCantidad } from '../recetas.js?v=42';
+import { POR_ID, cantidad, alternar, sumar, anadirLibre } from '../estado.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { DIETA } from '../../datos/recetas-dieta.js?v=42';
+import { RECETAS_NOVIEMBRE } from '../../datos/recetas-noviembre.js?v=42';
+import { quitarFoto } from '../fotos.js?v=42';
+import { $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let pantalla = 'inicio';       // inicio | receta | falta
@@ -178,6 +179,7 @@ function confirmarBorrado() {
         { texto: 'Borrar', nota: `${r.ingredientes.length} ingredientes`,
           peligro: true,
           accion: () => {
+            quitarFoto(abierta);
             borrarReceta(abierta);
             abierta = null; pantalla = 'inicio';
             aviso('Receta borrada'); pintarDieta();

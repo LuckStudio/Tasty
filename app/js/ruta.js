@@ -7,12 +7,12 @@
    El orden de las secciones lo pone js/secciones.js.
    ============================================================ */
 
-import { datos } from './almacen.js?v=41';
-import { POR_ID } from './estado.js?v=41';
-import { preciosDe } from './precios.js?v=41';
-import { favoritas } from './tiendas.js?v=41';
+import { datos } from './almacen.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { preciosDe } from './precios.js?v=42';
+import { favoritas } from './tiendas.js?v=42';
 import { seccionDe, agruparPorRuta, rutaDe, SECCION_POR_ID, SIN_SECCION }
-  from './secciones.js?v=41';
+  from './secciones.js?v=42';
 
 /* Líneas de la compra -> grupos numerados en el orden de la ruta.
    Cada grupo: { seccion, nombre, numero, hechos, total, items:[{i,l,hecho}] }

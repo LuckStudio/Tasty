@@ -7,14 +7,14 @@
    inventario perfecto: de lo que no se sabe nada, no se dice nada.
    ============================================================ */
 
-import { PRODUCTOS, POR_ID } from '../estado.js?v=41';
+import { PRODUCTOS, POR_ID } from '../estado.js?v=42';
 import { enDespensa, fijarStock, confirmarHay, aLaLista, olvidarStock, stockDe, textoStock }
-  from '../despensa.js?v=41';
-import { convertir, unidadNormal } from '../unidades.js?v=41';
-import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=41';
-import { abrirCantidad } from './cantidad.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { normalizar, esc, tap } from '../util.js?v=41';
+  from '../despensa.js?v=42';
+import { convertir, unidadNormal } from '../unidades.js?v=42';
+import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=42';
+import { abrirCantidad } from './cantidad.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { normalizar, esc, tap } from '../util.js?v=42';
 
 let raiz = null, filtro = 'todo', q = '', cb = {};
 

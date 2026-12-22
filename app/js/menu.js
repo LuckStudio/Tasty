@@ -17,15 +17,15 @@
    día concreto (datos.bloques[D] = { franjas: [{f, s}] }).
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=41';
-import { POR_ID } from './estado.js?v=41';
-import { sumar as sumarALista, cantidad as enLista, anotarNecesidad } from './estado.js?v=41';
-import { recetaPorId } from './recetas.js?v=41';
-import { disponibilidad, esFalta } from './despensa.js?v=41';
-import { convertir, unidadNormal, cantidadACompra, precioDeCantidad } from './unidades.js?v=41';
-import { preciosDe, tiendaPreferida } from './precios.js?v=41';
-import { esBasico } from './basicos.js?v=41';
-import { personas } from './hogar.js?v=41';
+import { datos, guardar } from './almacen.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { sumar as sumarALista, cantidad as enLista, anotarNecesidad } from './estado.js?v=42';
+import { recetaPorId } from './recetas.js?v=42';
+import { disponibilidad, esFalta } from './despensa.js?v=42';
+import { convertir, unidadNormal, cantidadACompra, precioDeCantidad } from './unidades.js?v=42';
+import { preciosDe, tiendaPreferida } from './precios.js?v=42';
+import { esBasico } from './basicos.js?v=42';
+import { personas } from './hogar.js?v=42';
 
 export const FRANJAS = [
   { id: 'desayuno', nombre: 'Desayuno', corto: 'DESAYUNO' },

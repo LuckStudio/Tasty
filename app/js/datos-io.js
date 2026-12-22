@@ -16,12 +16,13 @@
               haber puesto delante el botón de exportar.
    ============================================================ */
 
-import { datos, guardar, borrarTodo } from './almacen.js?v=41';
-import { limpiarDeFuera } from './util.js?v=41';
-import { reconstruirCatalogo, POR_ID } from './estado.js?v=41';
-import { reconstruirTiendas, TIENDA_POR_ID } from './tiendas.js?v=41';
-import { CATALOGO_VERSION } from '../datos/catalogo.js?v=41';
-import { importarRecetas } from './recetas.js?v=41';
+import { datos, guardar, borrarTodo } from './almacen.js?v=42';
+import { borrarFotos } from './fotos.js?v=42';
+import { limpiarDeFuera } from './util.js?v=42';
+import { reconstruirCatalogo, POR_ID } from './estado.js?v=42';
+import { reconstruirTiendas, TIENDA_POR_ID } from './tiendas.js?v=42';
+import { CATALOGO_VERSION } from '../datos/catalogo.js?v=42';
+import { importarRecetas } from './recetas.js?v=42';
 
 export const FORMATO = 'lista-compra-luckstudio-copia';
 
@@ -361,8 +362,9 @@ export function fusionar(copia) {
 
 /* ---------- borrado ---------- */
 
-export function limpiarTodo() {
+export async function limpiarTodo() {
   borrarTodo();
+  await borrarFotos();
   /* Se recarga para arrancar de cero sin estados a medias */
   location.reload();
 }

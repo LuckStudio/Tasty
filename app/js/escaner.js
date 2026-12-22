@@ -20,9 +20,9 @@
      escanear()            todo el recorrido
    ============================================================ */
 
-import { generar, hayClave } from './gemini.js?v=41';
-import { leerEnElMovil } from './lector-movil.js?v=41';
-import { normalizar, diaLocal } from './util.js?v=41';
+import { generar, hayClave } from './gemini.js?v=42';
+import { leerEnElMovil } from './lector-movil.js?v=42';
+import { normalizar, diaLocal } from './util.js?v=42';
 
 /* ---------- lo que se le pide a Gemini ---------- */
 

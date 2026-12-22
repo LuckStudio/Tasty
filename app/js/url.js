@@ -21,7 +21,7 @@
    en unos 90 caracteres.
    ============================================================ */
 
-import { limpiarDeFuera } from './util.js?v=41';
+import { limpiarDeFuera } from './util.js?v=42';
 
 export function codificar(lista, libres = [], urgencias = {}, nombre = '') {
   const productos = Object.entries(lista)

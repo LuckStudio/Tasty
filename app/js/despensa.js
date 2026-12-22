@@ -21,12 +21,12 @@
    y nunca finge que lo tiene ni que no.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=41';
-import { POR_ID } from './estado.js?v=41';
-import { cantidad as enLista, sumar as sumarALista } from './estado.js?v=41';
-import { convertir, unidadNormal, formatearCantidad } from './unidades.js?v=41';
-import { preciosDe } from './precios.js?v=41';
-import { esBasico } from './basicos.js?v=41';
+import { datos, guardar } from './almacen.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { cantidad as enLista, sumar as sumarALista } from './estado.js?v=42';
+import { convertir, unidadNormal, formatearCantidad } from './unidades.js?v=42';
+import { preciosDe } from './precios.js?v=42';
+import { esBasico } from './basicos.js?v=42';
 
 const oyentes = new Set();
 export function suscribirDespensa(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }

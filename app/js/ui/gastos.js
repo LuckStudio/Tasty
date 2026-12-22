@@ -8,22 +8,22 @@ import { listaTickets, ticketPorId, borrarTicket, validarTicket,
          importarTicket, crearTicketManual, compraParecida, actualizarTicket,
          buscarProductos, pendientes, pendientesSugeridos,
          descartarPendiente, resumenGasto, UMBRAL_SUGERENCIA }
-  from '../gastos.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { POR_ID } from '../estado.js?v=41';
-import { aNumero } from '../precios.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { pintarStats, fijarPeriodo } from './stats.js?v=41';
-import { escanear } from '../escaner.js?v=41';
-import { hayClave } from '../gemini.js?v=41';
-import { buscarAlias, aprenderAlias } from '../alias.js?v=41';
-import { abrirCantidad } from './cantidad.js?v=41';
-import { preciosDe } from '../precios.js?v=41';
-import { formatearCantidad } from '../unidades.js?v=41';
+  from '../gastos.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { aNumero } from '../precios.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { pintarStats, fijarPeriodo } from './stats.js?v=42';
+import { escanear } from '../escaner.js?v=42';
+import { hayClave } from '../gemini.js?v=42';
+import { buscarAlias, aprenderAlias } from '../alias.js?v=42';
+import { abrirCantidad } from './cantidad.js?v=42';
+import { preciosDe } from '../precios.js?v=42';
+import { formatearCantidad } from '../unidades.js?v=42';
 import { abrirRevision, cerrarRevision, pintarRevision, clicRevision, entradaRevision }
-  from './revision.js?v=41';
-import { PRODUCTOS } from '../estado.js?v=41';
-import { euros, tap, esc, $, diaLocal, mesLocal } from '../util.js?v=41';
+  from './revision.js?v=42';
+import { PRODUCTOS } from '../estado.js?v=42';
+import { euros, tap, esc, $, diaLocal, mesLocal } from '../util.js?v=42';
 
 let raiz;
 let pantalla = 'lista';        // lista | importar | editor | stats | escaneo | revision

@@ -9,12 +9,12 @@
    desde Ajustes. Cada cambio se guarda en el momento.
    ============================================================ */
 
-import { personas, fijarPersonas, hayQueDarLaBienvenida, marcarBienvenida } from '../hogar.js?v=41';
-import { tiendasActivas, esFavorita, alternarFavorita } from '../tiendas.js?v=41';
-import { BASICOS_POR_DEFECTO, esBasico, fijarBasico } from '../basicos.js?v=41';
-import { POR_ID } from '../estado.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { esc, tap } from '../util.js?v=41';
+import { personas, fijarPersonas, hayQueDarLaBienvenida, marcarBienvenida } from '../hogar.js?v=42';
+import { tiendasActivas, esFavorita, alternarFavorita } from '../tiendas.js?v=42';
+import { BASICOS_POR_DEFECTO, esBasico, fijarBasico } from '../basicos.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let fondo = null;
 

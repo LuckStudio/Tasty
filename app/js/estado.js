@@ -6,8 +6,8 @@
    porque están suscritas.
    ============================================================ */
 
-import { CATALOGO } from '../datos/catalogo.js?v=41';
-import { datos, guardar } from './almacen.js?v=41';
+import { CATALOGO } from '../datos/catalogo.js?v=42';
+import { datos, guardar } from './almacen.js?v=42';
 
 /* ------------------------------------------------------------
    EL CATÁLOGO ES VIVO

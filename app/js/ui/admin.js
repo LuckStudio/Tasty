@@ -3,20 +3,20 @@
    Catálogo editable, iconos, export e importación
    ============================================================ */
 
-import { catalogoCompleto, POR_ID } from '../estado.js?v=41';
+import { catalogoCompleto, POR_ID } from '../estado.js?v=42';
 import { crearProducto, editarProducto, archivarProducto,
          restaurarProducto, borrarProductoNuevo, puedeBorrarse,
          catalogarPendiente, comprobarIconos, exportar,
          importarSnapshot, estadoCatalogo, rutaDe, slugDe,
          localesRedundantes, limpiarRedundantes }
-  from '../catalogo-edit.js?v=41';
-import { pendientes } from '../gastos.js?v=41';
-import { SET_ICONOS } from '../../datos/iconos.js?v=41';
-import { preferencias, alternarPreferencia, moverPreferencia } from '../precios.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { CATEGORIAS, CAT_POR_ID, FRECUENCIAS } from '../../datos/categorias.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { normalizar, $, tap, esc } from '../util.js?v=41';
+  from '../catalogo-edit.js?v=42';
+import { pendientes } from '../gastos.js?v=42';
+import { SET_ICONOS } from '../../datos/iconos.js?v=42';
+import { preferencias, alternarPreferencia, moverPreferencia } from '../precios.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { CATEGORIAS, CAT_POR_ID, FRECUENCIAS } from '../../datos/categorias.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { normalizar, $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let pantalla = 'lista';     // lista | editor | iconos | datos

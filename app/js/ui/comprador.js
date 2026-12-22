@@ -7,21 +7,21 @@ import { compraActual, alternarHecho, fijarPrecio, cambiarCantidad,
          anadirExtra, quitarLinea, fijarTienda, fijarPago, progreso,
          total, previsto, sinPrecio, cuantosEstimados, fijarDescuento,
          totalDescuento, fijarTiendaSuelta, finalizar, ticketJSON,
-         ticketTexto } from '../compra.js?v=41';
-import { CAT_POR_ID } from '../../datos/categorias.js?v=41';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
-import { POR_ID } from '../estado.js?v=41';
-import { iconoHTML } from '../iconos.js?v=41';
-import { preciosDe, formatoBase, NOMBRE_BASE, marcaDe } from '../precios.js?v=41';
+         ticketTexto } from '../compra.js?v=42';
+import { CAT_POR_ID } from '../../datos/categorias.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { preciosDe, formatoBase, NOMBRE_BASE, marcaDe } from '../precios.js?v=42';
 import { periodicidad, ultimaCompra, diasDesde, textoUrgencia,
-         nivelUrgencia } from '../reposicion.js?v=41';
-import { tiendaPreferida } from '../precios.js?v=41';
-import { ticketHTML, cambiosDeTicket } from './ticket.js?v=41';
-import { gruposDeCompra, seccionActual } from '../ruta.js?v=41';
-import { rutaDe, SECCIONES, SECCION_POR_ID } from '../secciones.js?v=41';
-import { editarProducto } from '../catalogo-edit.js?v=41';
-import { inicialesTienda } from '../tiendas.js?v=41';
-import { euros, esc, tap } from '../util.js?v=41';
+         nivelUrgencia } from '../reposicion.js?v=42';
+import { tiendaPreferida } from '../precios.js?v=42';
+import { ticketHTML, cambiosDeTicket } from './ticket.js?v=42';
+import { gruposDeCompra, seccionActual } from '../ruta.js?v=42';
+import { rutaDe, SECCIONES, SECCION_POR_ID } from '../secciones.js?v=42';
+import { editarProducto } from '../catalogo-edit.js?v=42';
+import { inicialesTienda } from '../tiendas.js?v=42';
+import { euros, esc, tap } from '../util.js?v=42';
 
 let raiz, pie, ticketFinal = null;
 let pasillo = false, idxSec = 0;       // modo pasillo: una sección cada vez

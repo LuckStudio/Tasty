@@ -16,10 +16,10 @@
      · la sección y el peso medio, si el que se queda no los tenía
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=41';
-import { POR_ID } from './estado.js?v=41';
-import { editarProducto } from './catalogo-edit.js?v=41';
-import { moverAlias } from './alias.js?v=41';
+import { datos, guardar } from './almacen.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { editarProducto } from './catalogo-edit.js?v=42';
+import { moverAlias } from './alias.js?v=42';
 
 const k = id => String(id);
 
