@@ -16,12 +16,12 @@
    No codifica nada real.
    ============================================================ */
 
-import { TIENDA_POR_ID, colorTienda, inicialesTienda } from '../tiendas.js?v=40';
-import { datos } from '../almacen.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { preciosDe, SUFIJO_BASE } from '../precios.js?v=40';
-import { cambioDeLinea } from '../historial.js?v=40';
-import { euros, esc } from '../util.js?v=40';
+import { TIENDA_POR_ID, colorTienda, inicialesTienda } from '../tiendas.js?v=41';
+import { datos } from '../almacen.js?v=41';
+import { POR_ID } from '../estado.js?v=41';
+import { preciosDe, SUFIJO_BASE } from '../precios.js?v=41';
+import { cambioDeLinea } from '../historial.js?v=41';
+import { euros, esc } from '../util.js?v=41';
 
 /* Cambios de precio de un ticket frente a la compra anterior de cada producto */
 export function cambiosDeTicket(t) {
@@ -128,12 +128,12 @@ export function ticketHTML(t) {
   const dosd = n => Math.abs(n).toFixed(2).replace('.', ',');
 
   return `
-    <div class="tk-hoja" ${marca ? `style="--marca:${marca}"` : ''}>
+    <div class="tk-hoja" ${marca ? `style="--marca:${esc(marca)}"` : ''}>
 
       <div class="tk-sello">
-        <i>${tienda ? inicialesTienda(t.tienda)
-              : suelto ? suelto.slice(0, 2).toUpperCase() : '—'}</i>
-        <span>${tienda ? tienda.nombre : suelto || 'Sin supermercado'}
+        <i>${tienda ? esc(inicialesTienda(t.tienda))
+              : suelto ? esc(suelto.slice(0, 2).toUpperCase()) : '—'}</i>
+        <span>${esc(tienda ? tienda.nombre : suelto || 'Sin supermercado')}
           ${suelto ? '<em>sitio puntual</em>' : ''}</span>
       </div>
 
@@ -148,7 +148,7 @@ export function ticketHTML(t) {
           return `
           <div class="tk-linea" data-nuevo="${!!l.nuevo}"
                data-estimado="${!!l.estimado}">
-            <span>${l.n}${l.cant > 1 ? `<em>×${l.cant}</em>` : ''}${
+            <span>${esc(l.n)}${l.cant > 1 ? `<em>×${l.cant}</em>` : ''}${
               l.desc ? `<i class="tk-desc">−${euros(l.desc)}</i>` : ''}</span>
             <b>${l.precio != null ? euros(l.precio) : '—'}</b>
           </div>${c ? `
@@ -189,7 +189,7 @@ export function ticketHTML(t) {
         </p>` : ''}
 
       ${t.noCogidas?.length ? `
-        <p class="tk-nota"><b>No se encontró</b>${t.noCogidas.join(', ')}</p>` : ''}
+        <p class="tk-nota"><b>No se encontró</b>${esc(t.noCogidas.join(', '))}</p>` : ''}
 
       ${codigoBarras(t.id)}
     </div>`;

@@ -23,12 +23,13 @@
    regenerar el catálogo se consolidan las dos.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { POR_ID, PRODUCTOS } from './estado.js?v=40';
+import { datos, guardar } from './almacen.js?v=41';
+import { diaLocal } from './util.js?v=41';
+import { POR_ID, PRODUCTOS } from './estado.js?v=41';
 import { TIENDAS, TIENDA_POR_ID, favoritas, hayFavoritas }
-  from './tiendas.js?v=40';
-import { baseDeLinea } from './historial.js?v=40';
-import { aBase } from './unidades.js?v=40';
+  from './tiendas.js?v=41';
+import { baseDeLinea } from './historial.js?v=41';
+import { aBase } from './unidades.js?v=41';
 
 /* Un precio se considera viejo pasados estos días. No se borra,
    se muestra atenuado: un dato viejo sigue siendo mejor que
@@ -209,7 +210,7 @@ export function guardarPrecio(id, tienda, { precio, cantidad, unidad }) {
     b: base,
     q: cantidad,
     u: unidad,
-    d: new Date().toISOString().slice(0, 10)
+    d: diaLocal()
   };
   avisar();
   return true;
@@ -244,7 +245,7 @@ export function aprenderDeTicket(ticket) {
       if (base != null) {
         if (!datos.preciosLocal[l.id]) datos.preciosLocal[l.id] = {};
         const ant = datos.preciosLocal[l.id][ticket.tienda] || {};
-        const nuevo = { ...ant, b: base, d: ticket.fecha.slice(0, 10) };
+        const nuevo = { ...ant, b: base, d: diaLocal(ticket.fecha) };
         /* Si se conoce el formato de venta, el precio de formato se
            recalcula con el €/kg nuevo */
         const enBase = ant.q ? aBase(ant.q, ant.u, p) : null;
@@ -263,7 +264,7 @@ export function aprenderDeTicket(ticket) {
     datos.preciosLocal[l.id][ticket.tienda] = {
       ...anterior,
       f: Math.round(unitario * 100) / 100,
-      d: ticket.fecha.slice(0, 10),
+      d: diaLocal(ticket.fecha),
       /* Si ya se sabía el formato, se recalcula el €/kg con el
          precio nuevo. Si no, queda solo el precio de formato. */
       b: anterior.q

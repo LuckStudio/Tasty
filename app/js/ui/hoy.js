@@ -6,19 +6,20 @@
    sacar, lo que falta y un acceso a cocinar.
    ============================================================ */
 
-import { tocaHoy, fechaISO, sumarDias, franjasPorDefecto, franjasDeBloque, configurarBloque,
-         restablecerBloque, faltasALaLista, resumenConsolidado, FRANJAS } from '../menu.js?v=40';
+import { tocaHoy, marcarCocinado, fechaISO, sumarDias, franjasPorDefecto, franjasDeBloque, configurarBloque,
+         restablecerBloque, faltasALaLista, resumenConsolidado, FRANJAS } from '../menu.js?v=41';
 import { imagenReceta, puntoReceta, diaLargo, diaNumero, mesCorto, relativo, nombreFranja }
-  from './receta-comun.js?v=40';
-import { nombreIngrediente } from '../recetas.js?v=40';
-import { colorDeReceta } from '../menu.js?v=40';
-import { formatearCantidad } from '../unidades.js?v=40';
-import { esFalta } from '../despensa.js?v=40';
-import { terminarDeCocinar, ultimaVezCocinada, textoHace as haceTiempo } from '../cocina.js?v=40';
-import { costeDe } from '../menu.js?v=40';
-import { avisoDeCopia, posponerAvisoDeCopia } from '../hogar.js?v=40';
-import { recordatorios, crearRecordatorio } from '../recordatorios.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+  from './receta-comun.js?v=41';
+import { nombreIngrediente } from '../recetas.js?v=41';
+import { colorDeReceta } from '../menu.js?v=41';
+import { formatearCantidad } from '../unidades.js?v=41';
+import { esFalta, confirmarHay, aLaLista } from '../despensa.js?v=41';
+import { POR_ID } from '../estado.js?v=41';
+import { terminarDeCocinar, ultimaVezCocinada, textoHace as haceTiempo } from '../cocina.js?v=41';
+import { costeDe } from '../menu.js?v=41';
+import { avisoDeCopia, posponerAvisoDeCopia } from '../hogar.js?v=41';
+import { recordatorios, crearRecordatorio } from '../recordatorios.js?v=41';
+import { esc, tap } from '../util.js?v=41';
 
 let raiz = null, cb = {};
 let pantalla = 'hoy';       // hoy | bloque
@@ -39,6 +40,18 @@ export function iniciarHoy(nodo, callbacks) {
     if (t.closest('#hy-despensa')) { tap(); cb.alDespensa(); return; }
     if (t.closest('#hy-copia')) { tap(); document.dispatchEvent(new CustomEvent('exportar-copia')); return; }
     if (t.closest('#hy-copia-luego')) { tap(); posponerAvisoDeCopia(); pintarHoy(); return; }
+
+    const des = t.closest('[data-hy-deshacer]');
+    if (des) {
+      tap();
+      const x = tocaHoy().hechas[+des.dataset.hyDeshacer];
+      if (x) {
+        marcarCocinado(x.fecha, x.franja, x.receta.id, null);
+        document.dispatchEvent(new CustomEvent('aviso', { detail: 'Vuelve a estar por cocinar. La despensa no cambia: revísala si hace falta' }));
+        pintarHoy();
+      }
+      return;
+    }
 
     const rec = t.closest('[data-hy-receta]');
     if (rec) { tap(); const [id, n] = rec.dataset.hyReceta.split('|'); cb.alVerReceta(id, +n); return; }
@@ -73,11 +86,12 @@ function menuTerminar() {
   const h = tocaHoy();
   if (!h.recetas.length) return;
   const hacer = items => {
-    const r = terminarDeCocinar(items.map(x => ({ receta: x.receta, raciones: x.raciones })));
+    const r = terminarDeCocinar(items.map(x => ({ receta: x.receta, raciones: x.raciones, fecha: x.fecha, franja: x.franja })));
     document.dispatchEvent(new CustomEvent('aviso', { detail:
-      `${r.recetas} ${r.recetas === 1 ? 'receta cocinada' : 'recetas cocinadas'} · ${r.descontados} ingredientes descontados` +
-      (r.sinCuantificar ? ` · ${r.sinCuantificar} sin cantidad exacta` : '') }));
+      `${r.recetas} ${r.recetas === 1 ? 'receta cocinada' : 'recetas cocinadas'}` +
+      (r.descontados ? ` · ${r.descontados} ${r.descontados === 1 ? 'ingrediente descontado' : 'ingredientes descontados'}` : '') }));
     pintarHoy();
+    if (r.dudosos.length) setTimeout(() => preguntarQueQueda(r.dudosos.slice(0, 14), new Set()), 0);
   };
   document.dispatchEvent(new CustomEvent('abrir-hoja', { detail: {
     titulo: 'He terminado de cocinar',
@@ -88,6 +102,31 @@ function menuTerminar() {
       ...(h.recetas.length > 1 ? h.recetas.map(x => ({
         texto: `Solo «${x.receta.nombre}»`, accion: () => hacer([x]) })) : []),
       { texto: 'Todavía no' }
+    ] } }));
+}
+
+/* De lo que se ha usado sin saber cuánto había (o cuánto lleva la receta)
+   no se puede restar nada: se pregunta, con un toque por producto. */
+function preguntarQueQueda(ids, acabados) {
+  document.dispatchEvent(new CustomEvent('abrir-hoja', { detail: {
+    titulo: '¿Se ha acabado algo?',
+    opciones: [
+      ...ids.map(id => ({
+        texto: `${acabados.has(id) ? '✓ ' : ''}${POR_ID[id].n}`,
+        nota: acabados.has(id) ? 'Se ha acabado: irá a la lista' : 'Queda. Toca si se ha acabado',
+        marcada: acabados.has(id), sigue: true,
+        accion: () => {
+          acabados.has(id) ? acabados.delete(id) : acabados.add(id);
+          preguntarQueQueda(ids, acabados);
+        } })),
+      { texto: acabados.size ? `Guardar y añadir ${acabados.size} a la lista` : 'No, queda de todo', principal: true,
+        accion: () => {
+          for (const id of ids) if (!acabados.has(id)) confirmarHay(id);
+          const r = aLaLista([...acabados], 'agotado');
+          document.dispatchEvent(new CustomEvent('aviso', { detail: r.anadidos
+            ? `${r.anadidos} ${r.anadidos === 1 ? 'producto añadido' : 'productos añadidos'} a la lista` : 'Despensa al día' }));
+          pintarHoy();
+        } }
     ] } }));
 }
 
@@ -126,6 +165,14 @@ function menuBloque() {
     ] } }));
 }
 
+/* Lo ya cocinado del bloque. Se puede deshacer si se marcó sin querer. */
+function hechasHTML(hechas) {
+  if (!hechas.length) return '';
+  return `<ul class="hy-hechas">${hechas.map((x, i) => `
+    <li><span aria-hidden="true">✓</span><b>${esc(x.receta.nombre)}</b>
+      <button class="rv-link" data-hy-deshacer="${i}" aria-label="Marcar ${esc(x.receta.nombre)} como no cocinada">Deshacer</button></li>`).join('')}</ul>`;
+}
+
 /* ---------- pantalla 01 ---------- */
 
 export function pintarHoy() {
@@ -150,7 +197,7 @@ export function pintarHoy() {
     </div>` : ''}
     <div class="hy-cab">
       <div><small class="rv-meta">${diaLargo(hoy).toUpperCase()} · ${diaNumero(hoy)} ${mesCorto(hoy).toUpperCase()}</small>
-        <h1>${n ? `Esta tarde toca cocinar ${n} ${n === 1 ? 'plato' : 'platos'}` : 'Hoy no hay nada que cocinar'}</h1></div>
+        <h1>${n ? `${h.hechas.length ? 'Queda por cocinar' : 'Esta tarde toca cocinar'} ${n} ${n === 1 ? 'plato' : 'platos'}` : h.hechas.length ? 'Ya está todo cocinado' : 'Hoy no hay nada que cocinar'}</h1></div>
       <button class="rv-atras" id="hy-ajustes" aria-label="Elegir qué entra en el bloque">⚙</button>
     </div>
 
@@ -159,7 +206,7 @@ export function pintarHoy() {
       <div class="hy-bloque-cab"><b>Bloque de esta tarde</b><button class="rv-link" id="hy-editar">Editar menú</button></div>
       <ul class="hy-lista">
         ${h.recetas.map(x => `
-          <li><button class="hy-rec" data-hy-receta="${x.receta.id}|${x.raciones}">
+          <li><button class="hy-rec" data-hy-receta="${esc(x.receta.id)}|${x.raciones}">
             ${imagenReceta(x.receta, 'rc-mini')}
             <span class="hy-rec-t"><small class="rv-meta">${nombreFranja(x.franja).toUpperCase()} · ${relativo(x.fecha, hoy)}</small>
               <b>${esc(x.receta.nombre)}</b>
@@ -168,6 +215,7 @@ export function pintarHoy() {
             ${puntoReceta(x.receta)}
           </button></li>`).join('')}
       </ul>
+      ${hechasHTML(h.hechas)}
       <p class="hy-resumen"><span>${h.resumen.ingredientes} INGREDIENTES</span>
         ${h.resumen.faltan ? `<span class="hy-falta">FALTAN ${h.resumen.faltan}</span>` : h.resumen.sinComprobar ? `<span>${h.resumen.sinComprobar} SIN COMPROBAR</span>` : '<span class="hy-ok">TODO EN CASA</span>'}</p>
       <div class="hy-botones">
@@ -187,6 +235,14 @@ export function pintarHoy() {
 
     <div class="rt-extras" style="padding-top:0.8rem"><button class="rv-link" id="hy-despensa">Ver lo que hay en casa</button></div>
 
+    ${h.mananaNombres.length ? `
+    <p class="hy-manana"><small class="rv-meta">MAÑANA POR LA TARDE</small>${h.mananaNombres.map(esc).join(' · ')}</p>` : ''}`
+    : h.hechas.length ? `
+    <section class="hy-bloque" aria-label="Lo cocinado">
+      <div class="hy-bloque-cab"><b>Bloque de esta tarde</b><button class="rv-link" id="hy-editar">Editar menú</button></div>
+      ${hechasHTML(h.hechas)}
+    </section>
+    <div class="rt-extras" style="padding-top:0.8rem"><button class="rv-link" id="hy-despensa">Ver lo que hay en casa</button></div>
     ${h.mananaNombres.length ? `
     <p class="hy-manana"><small class="rv-meta">MAÑANA POR LA TARDE</small>${h.mananaNombres.map(esc).join(' · ')}</p>` : ''}`
     : `
@@ -237,7 +293,7 @@ function pintarBloque() {
       <p class="bl-cab">${vistas.size} RECETAS · ${raciones} RACIONES · ${diaNumero(hoy)}/${String(new Date().getMonth() + 1).padStart(2, '0')}</p>
       ${lista.filter(f => !f.basico).length ? lista.filter(f => !f.basico).map(f => {
         const e = estadoLinea(f);
-        return `<button class="bl-fila" role="row" ${f.id ? `data-bl-prod="${f.id}"` : ''}>
+        return `<button class="bl-fila" role="row" ${f.id ? `data-bl-prod="${esc(f.id)}"` : ''}>
           <span class="bl-linea1"><b>${esc(nombreIngrediente({ id: f.id, texto: f.texto }).toUpperCase())}</b><b>${esc(cantidadTexto(f))}</b></span>
           <span class="bl-linea2"><span class="bl-desglose">${f.desglose.map(d => `${puntoReceta(d.receta)}${d.cant == null ? 'al gusto' : esc(formatearCantidad(d.unidad === 'ud' ? d.cant : d.cant >= 1000 ? d.cant / 1000 : d.cant, d.unidad === 'ud' ? 'ud' : d.cant >= 1000 ? (d.unidad === 'ml' ? 'l' : 'kg') : d.unidad))}`).join(' ')}</span>
             <span class="${e.c}">${esc(e.t)}</span></span>

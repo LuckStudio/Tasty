@@ -4,18 +4,18 @@
    en letra grande y «Añadir al menú».
    ============================================================ */
 
-import { recetaPorId, editarReceta, nombreIngrediente, textoCantidad } from '../recetas.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { cantidadEscalada, anadirReceta, fechaISO, sumarDias, franjaDeReceta, mensajeNoCabe } from '../menu.js?v=40';
-import { disponibilidad, esFalta } from '../despensa.js?v=40';
-import { formatearCantidad } from '../unidades.js?v=40';
+import { recetaPorId, editarReceta, nombreIngrediente, textoCantidad } from '../recetas.js?v=41';
+import { POR_ID } from '../estado.js?v=41';
+import { cantidadEscalada, anadirReceta, fechaISO, sumarDias, franjaDeReceta, mensajeNoCabe } from '../menu.js?v=41';
+import { disponibilidad, esFalta } from '../despensa.js?v=41';
+import { formatearCantidad } from '../unidades.js?v=41';
 import { imagenReceta, puntoReceta, diaCorto, diaLargo, diaNumero, mesCorto, relativo, nombreFranja }
-  from './receta-comun.js?v=40';
-import { COMIDA_POR_ID } from '../recetas.js?v=40';
-import { personas } from '../hogar.js?v=40';
-import { costePorRacion } from '../menu.js?v=40';
-import { ultimaVezCocinada, vecesCocinada, textoHace } from '../cocina.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+  from './receta-comun.js?v=41';
+import { COMIDA_POR_ID } from '../recetas.js?v=41';
+import { personas } from '../hogar.js?v=41';
+import { costePorRacion } from '../menu.js?v=41';
+import { ultimaVezCocinada, vecesCocinada, textoHace } from '../cocina.js?v=41';
+import { esc, tap } from '../util.js?v=41';
 
 let raiz = null, id = null, tab = 'ingredientes', raciones = null, volver = 'menu', cb = {};
 
@@ -143,7 +143,7 @@ export function pintarReceta() {
           const cant = cantidadEscalada(ing, r, n);
           const txt = cant == null ? 'al gusto' : textoCantidad({ ...ing, cant });
           return `<li>
-            <button class="rc-ing" ${ing.id ? `data-rc-prod="${ing.id}"` : ''}>
+            <button class="rc-ing" ${ing.id ? `data-rc-prod="${esc(ing.id)}"` : ''}>
               <span class="rc-ing-n">${esc(nombreIngrediente(ing))}${ing.alternativa ? `<small> o ${esc(ing.alternativa.toLowerCase())}</small>` : ''}${ing.nota ? `<small> · ${esc(ing.nota)}</small>` : ''}</span>
               <span class="rc-ing-c">${esc(txt)}</span>
               ${estadoChip(ing, r, n)}

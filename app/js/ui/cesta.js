@@ -7,11 +7,11 @@
    y que decidas tú.
    ============================================================ */
 
-import { estado, POR_ID } from '../estado.js?v=40';
-import { cestaOptima } from '../precios.js?v=40';
-import { TIENDA_POR_ID, hayFavoritas } from '../tiendas.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { euros, tap } from '../util.js?v=40';
+import { estado, POR_ID } from '../estado.js?v=41';
+import { cestaOptima } from '../precios.js?v=41';
+import { TIENDA_POR_ID, hayFavoritas } from '../tiendas.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { euros, tap, esc } from '../util.js?v=41';
 
 let raiz;
 let detalle = null;       // id de tienda cuyo desglose se ve
@@ -79,9 +79,9 @@ export function pintarCesta() {
       <div class="ce-opcion" data-mejor="${unica && !merece}">
         <span class="ce-tag">Una sola parada</span>
         ${unica ? `
-          <div class="ce-cifra" style="--marca:${unica.color}">
+          <div class="ce-cifra" style="--marca:${esc(unica.color)}">
             <b>${euros(unica.total)}</b>
-            <span>${unica.nombre}</span>
+            <span>${esc(unica.nombre)}</span>
           </div>
           <p class="ce-nota">Tiene precio de todo lo de la lista.</p>`
         : `
@@ -112,8 +112,8 @@ export function pintarCesta() {
       <div class="aj-bloque">
         <h2>Tienen precio de todo</h2>
         ${c.completas.map((f, i) => `
-          <div class="ce-fila" data-mejor="${i === 0}" style="--marca:${f.color}">
-            <span>${f.nombre}<em>La lista entera</em></span>
+          <div class="ce-fila" data-mejor="${i === 0}" style="--marca:${esc(f.color)}">
+            <span>${esc(f.nombre)}<em>La lista entera</em></span>
             <b>${euros(f.total)}</b>
           </div>`).join('')}
       </div>` : ''}
@@ -125,8 +125,8 @@ export function pintarCesta() {
         Su cifra es solo de lo que sí se sabe, así que no se puede comparar
         con las de arriba: saldría barata por lo que le falta, no por barata.</p>
         ${c.parciales.map(f => `
-          <div class="ce-fila" data-mejor="false" style="--marca:${f.color}">
-            <span>${f.nombre}
+          <div class="ce-fila" data-mejor="false" style="--marca:${esc(f.color)}">
+            <span>${esc(f.nombre)}
               <em>${f.propios} de ${c.productos} · faltan ${f.faltan}</em></span>
             <b>${euros(f.total)}</b>
           </div>`).join('')}
@@ -135,10 +135,10 @@ export function pintarCesta() {
     <div class="aj-bloque">
       <h2>El reparto más barato</h2>
       ${c.paradas.map(p => `
-        <button class="ce-parada" data-ce-parada="${p.tienda}"
-                style="--marca:${p.color}"
+        <button class="ce-parada" data-ce-parada="${esc(p.tienda)}"
+                style="--marca:${esc(p.color)}"
                 aria-expanded="${detalle === p.tienda}">
-          <span>${p.nombre}
+          <span>${esc(p.nombre)}
             <em>${p.items.length} ${p.items.length === 1 ? 'producto' : 'productos'}</em></span>
           <b>${euros(p.total)}</b>
           <i class="seccion-flecha" aria-hidden="true"></i>
@@ -149,7 +149,7 @@ export function pintarCesta() {
               <div class="ce-item">
                 <span class="res-icono">${POR_ID[it.id]
                   ? iconoHTML(POR_ID[it.id]) : ''}</span>
-                <span>${POR_ID[it.id]?.n || it.id}${it.cant > 1
+                <span>${esc(POR_ID[it.id]?.n || it.id)}${it.cant > 1
                   ? ` ×${it.cant}` : ''}</span>
                 <b>${euros(it.precio * it.cant)}</b>
               </div>`).join('')}
@@ -160,7 +160,7 @@ export function pintarCesta() {
     ${c.sinPrecio.length ? `
       <div class="aj-bloque">
         <h2>Fuera del cálculo</h2>
-        <p>${c.sinPrecio.map(id => POR_ID[id]?.n).filter(Boolean).join(', ')}.
+        <p>${esc(c.sinPrecio.map(id => POR_ID[id]?.n).filter(Boolean).join(', '))}.
         No hay ningún precio guardado, así que no entran en ninguna de las
         dos cifras.</p>
       </div>` : ''}
@@ -199,7 +199,7 @@ function veredicto(c, merece) {
   if (!merece) {
     return `
       <div class="ce-veredicto">
-        <b>Ve a ${unica.nombre}</b>
+        <b>Ve a ${esc(unica.nombre)}</b>
         <p>Repartir la compra solo te ahorraría ${euros(c.ahorro)}. No
         compensa la vuelta de más.</p>
       </div>`;
@@ -211,6 +211,6 @@ function veredicto(c, merece) {
     <div class="ce-veredicto" data-repartir="true">
       <b>${c.paradas.length === 2 ? `${dos}` : `${c.paradas.length} paradas`}</b>
       <p>Repartiendo te ahorras <b>${euros(c.ahorro)}</b> frente a hacerlo
-      todo en ${unica.nombre}. Tú decides si vale el rato.</p>
+      todo en ${esc(unica.nombre)}. Tú decides si vale el rato.</p>
     </div>`;
 }

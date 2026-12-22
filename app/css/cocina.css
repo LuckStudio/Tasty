@@ -153,9 +153,8 @@
 
 /* ---------- «se acaba»: botón flotante y hoja ---------- */
 
-.fab-acaba { position: fixed; right: max(var(--pad-x), calc(50vw - 320px + 16px)); bottom: calc(var(--nav-alto) + var(--safe-bottom) + 14px); z-index: 30;
-  min-height: 52px; padding: 0 1.2rem; border-radius: var(--r-pill); background: var(--tinta); color: var(--papel);
-  font-weight: 600; font-size: 0.95rem; box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
+.fab-acaba { flex: 0 0 auto; min-height: 44px; padding: 0 0.9rem; border-radius: var(--r-pill);
+  border: 1.5px solid var(--line-sutil); font-weight: 600; font-size: 0.84rem; white-space: nowrap; }
 .fab-acaba[hidden] { display: none; }
 body[data-modo="comprador"] .fab-acaba { display: none; }
 .ac-hoja { max-height: 92dvh; }
@@ -176,8 +175,6 @@ body[data-modo="comprador"] .fab-acaba { display: none; }
 .nav-btn span { font-size: 0.56rem; }
 
 /* El botón flotante no tapa lo último de la pantalla ni los avisos */
-body.con-fab .vista { padding-bottom: 6.5rem; }
-body.con-fab .aviso { bottom: calc(var(--nav-alto) + var(--safe-bottom) + 80px); }
 
 .sl-solo { padding: 0.6rem var(--pad-x) 0; font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .sl-solo + .sl-grid { padding-top: 6px; }
@@ -193,7 +190,7 @@ body.con-fab .aviso { bottom: calc(var(--nav-alto) + var(--safe-bottom) + 80px);
 .hy-terminar { width: 100%; min-height: 52px; margin-top: 8px; font-size: 0.92rem; }
 .hy-copia { margin-top: calc(0.8rem + var(--safe-top)); align-items: flex-start; flex-wrap: wrap; }
 .hy-copia > span { font-size: 1.3rem; }
-.hy-copia-bot { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding-left: 2rem; }
+.hy-copia .hy-copia-bot { flex: 1 0 100%; display: flex; align-items: center; gap: 0.4rem; padding-left: 2rem; }
 .hy-copia .btn-secundario { width: auto; min-height: 44px; padding: 0 1rem; font-size: 0.85rem; }
 .hy-copia ~ .hy-cab { padding-top: 0.8rem; }
 .bl-basicos { margin-top: 0.5rem; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.02em; }
@@ -255,3 +252,13 @@ body.con-fab .aviso { bottom: calc(var(--nav-alto) + var(--safe-bottom) + 80px);
 .bv-ico { font-size: 1.1rem; line-height: 1; } .bv-ico img { width: 20px; height: 20px; filter: invert(var(--invertir)); }
 .bv-chips button[aria-pressed="true"] .bv-ico img { filter: invert(var(--invertir-sel)); }
 .bv-hoja .btn-principal { margin-top: 1.4rem; }
+
+/* Lo ya cocinado del bloque */
+.hy-hechas { list-style: none; margin: 0; padding: 0.4rem 0; }
+.hy-hechas li { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--muted-2); }
+.hy-hechas li > span { color: var(--hay, #2E7D4F); font-weight: 700; }
+.hy-hechas b { flex: 1; min-width: 0; font-weight: 500; font-size: 0.9rem; }
+.mn-hecha { opacity: 0.7; }
+.mn-ok { flex: 0 0 auto; margin-right: 0.25rem; font-style: normal; font-weight: 700; }
+.res-nombre { flex-wrap: wrap; align-content: center; }
+.res-nombre em.res-menu, .cmp-txt em.res-menu { display: block; flex: 1 0 100%; margin: 0.15rem 0 0; color: var(--accent); font-size: 0.74rem; letter-spacing: 0; text-transform: none; }

@@ -7,21 +7,21 @@ import { compraActual, alternarHecho, fijarPrecio, cambiarCantidad,
          anadirExtra, quitarLinea, fijarTienda, fijarPago, progreso,
          total, previsto, sinPrecio, cuantosEstimados, fijarDescuento,
          totalDescuento, fijarTiendaSuelta, finalizar, ticketJSON,
-         ticketTexto } from '../compra.js?v=40';
-import { CAT_POR_ID } from '../../datos/categorias.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { preciosDe, formatoBase, NOMBRE_BASE, marcaDe } from '../precios.js?v=40';
+         ticketTexto } from '../compra.js?v=41';
+import { CAT_POR_ID } from '../../datos/categorias.js?v=41';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
+import { POR_ID } from '../estado.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { preciosDe, formatoBase, NOMBRE_BASE, marcaDe } from '../precios.js?v=41';
 import { periodicidad, ultimaCompra, diasDesde, textoUrgencia,
-         nivelUrgencia } from '../reposicion.js?v=40';
-import { tiendaPreferida } from '../precios.js?v=40';
-import { ticketHTML, cambiosDeTicket } from './ticket.js?v=40';
-import { gruposDeCompra, seccionActual } from '../ruta.js?v=40';
-import { rutaDe, SECCIONES, SECCION_POR_ID } from '../secciones.js?v=40';
-import { editarProducto } from '../catalogo-edit.js?v=40';
-import { inicialesTienda } from '../tiendas.js?v=40';
-import { euros, esc, tap } from '../util.js?v=40';
+         nivelUrgencia } from '../reposicion.js?v=41';
+import { tiendaPreferida } from '../precios.js?v=41';
+import { ticketHTML, cambiosDeTicket } from './ticket.js?v=41';
+import { gruposDeCompra, seccionActual } from '../ruta.js?v=41';
+import { rutaDe, SECCIONES, SECCION_POR_ID } from '../secciones.js?v=41';
+import { editarProducto } from '../catalogo-edit.js?v=41';
+import { inicialesTienda } from '../tiendas.js?v=41';
+import { euros, esc, tap } from '../util.js?v=41';
 
 let raiz, pie, ticketFinal = null;
 let pasillo = false, idxSec = 0;       // modo pasillo: una sección cada vez
@@ -182,7 +182,7 @@ function marcaTexto(l) {
   if (l.k !== 'p') return '';
   const m = marcaDe(l.id);
   if (!m?.estricta) return '';
-  return `<em class="cmp-marca">${m.texto || 'Solo la marca de siempre'}</em>`;
+  return `<em class="cmp-marca">${esc(m.texto || 'Solo la marca de siempre')}</em>`;
 }
 
 function lineaHTML(l, i) {
@@ -194,15 +194,16 @@ function lineaHTML(l, i) {
          ${l.urg ? `data-urg="${nivelUrgencia(l.urg)}"` : ''}>
       <button class="cmp-check" data-check="${i}"
               role="checkbox" aria-checked="${l.hecho}"
-              aria-label="${l.hecho ? 'Desmarcar' : 'Marcar'} ${l.n}">${CHECK}</button>
+              aria-label="${l.hecho ? 'Desmarcar' : 'Marcar'} ${esc(l.n)}">${CHECK}</button>
 
       <div class="cmp-cuerpo">
         <button class="cmp-nombre" data-info="${i}"
-                aria-label="Más información sobre ${l.n}">
+                aria-label="Más información sobre ${esc(l.n)}">
           <span class="cmp-icono">${l.k === 'p' && POR_ID[l.id]
-            ? iconoHTML(POR_ID[l.id]) : `<span aria-hidden="true">${l.e || '✏️'}</span>`}</span>
-          <span class="cmp-txt">${l.n}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}
+            ? iconoHTML(POR_ID[l.id]) : `<span aria-hidden="true">${esc(l.e || '✏️')}</span>`}</span>
+          <span class="cmp-txt">${esc(l.n)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}
             ${l.urg ? `<em class="cmp-urg">${textoUrgencia(l.urg)}</em>` : ''}
+            ${l.pide ? `<em class="res-menu">Menú: ${esc(l.pide)}</em>` : ''}
             ${marcaTexto(l)}</span>
         </button>
         ${l.hecho ? '' : `
@@ -215,12 +216,12 @@ function lineaHTML(l, i) {
 
       ${l.k === 'x'
         ? `<button class="cmp-quitar" data-quitar="${i}"
-                   aria-label="Quitar ${l.n}">${EQUIS}</button>`
+                   aria-label="Quitar ${esc(l.n)}">${EQUIS}</button>`
         : ''}
 
       <div class="cmp-precios">
         <label class="cmp-precio">
-          <span class="sr">Precio de ${l.n}</span>
+          <span class="sr">Precio de ${esc(l.n)}</span>
           <input type="text" inputmode="decimal" data-precio="${i}"
                  value="${precio}" placeholder="0,00"
                  data-estimado="${!!l.estimado}"
@@ -228,7 +229,7 @@ function lineaHTML(l, i) {
           <span aria-hidden="true">€</span>
         </label>
         <label class="cmp-desc">
-          <span class="sr">Descuento en ${l.n}</span>
+          <span class="sr">Descuento en ${esc(l.n)}</span>
           <input type="text" inputmode="decimal" data-desc="${i}"
                  value="${l.desc != null ? String(l.desc).replace('.', ',') : ''}"
                  placeholder="dto" autocomplete="off">
@@ -327,7 +328,7 @@ export function pintarComprador() {
     const nombre = porTienda
       ? (TIENDA_POR_ID[clave]?.nombre || 'Cualquier sitio')
       : (CAT_POR_ID[clave]?.nombre || 'Sin categoría');
-    cuerpo += `<div class="cmp-grupo">${nombre}</div>`;
+    cuerpo += `<div class="cmp-grupo">${esc(nombre)}</div>`;
     cuerpo += grupo.map(x => lineaHTML(x.l, x.i)).join('');
   }
 
@@ -340,7 +341,7 @@ export function pintarComprador() {
     <div class="cmp-cab">
       <h1>Compra</h1>
       <div class="cmp-meta">
-        <span>${nombreTienda || 'Sin supermercado'}</span>
+        <span>${esc(nombreTienda || 'Sin supermercado')}</span>
         <span>${p.hechos} de ${p.total}</span>
       </div>
       <div class="cmp-barra"><i style="width:${p.pct}%"></i></div>
@@ -381,6 +382,7 @@ function pintarPasillo(c, grupos, nombreTienda, p) {
         <button class="ps-fila" data-check="${i}" data-hecho="${l.hecho}" role="checkbox" aria-checked="${l.hecho}">
           <span class="ps-circulo" aria-hidden="true">${CHECK}</span>
           <span class="ps-txt"><b>${esc(l.n)}${l.cant > 1 ? ` <i>×${l.cant}</i>` : ''}</b>
+            ${l.pide ? `<small>Menú: ${esc(l.pide)}</small>` : ''}
             ${l.urg ? `<small>${textoUrgencia(l.urg)}</small>` : ''}</span>
           <span class="ps-precio">${l.precio != null ? String(l.precio.toFixed(2)).replace('.', ',') : ''}</span>
         </button>`).join('')}
@@ -417,17 +419,17 @@ function pintarPie() {
     ${c.tienda ? '' : `
     <div class="cmp-tiendas" role="group" aria-label="Dónde estás comprando">
       ${tiendasActivas().map(t => `
-        <button data-tienda="${t.id}" style="--marca:${t.color}"
-                aria-pressed="${c.tienda === t.id}">${t.nombre}</button>`).join('')}
+        <button data-tienda="${esc(t.id)}" style="--marca:${esc(t.color)}"
+                aria-pressed="${c.tienda === t.id}">${esc(t.nombre)}</button>`).join('')}
       <button id="cmp-otro-sitio" class="cmp-otro"
               aria-pressed="${!!c.tiendaTexto}">${
-        c.tiendaTexto ? c.tiendaTexto : '+ Otro sitio'}</button>
+        c.tiendaTexto ? esc(c.tiendaTexto) : '+ Otro sitio'}</button>
     </div>`}
 
     ${pidiendoSitio ? `
       <div class="cmp-sitio">
         <input id="cmp-sitio-txt" type="text" enterkeyhint="done"
-               value="${(c.tiendaTexto || '').replace(/"/g, '&quot;')}"
+               value="${esc(c.tiendaTexto)}"
                placeholder="Frutería del mercado" autocomplete="off">
         <button id="cmp-sitio-ok">Listo</button>
       </div>` : ''}

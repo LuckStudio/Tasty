@@ -14,13 +14,13 @@
    pasar al editor clásico lo decide quien lo abre (callbacks).
    ============================================================ */
 
-import { POR_ID, PRODUCTOS } from '../estado.js?v=40';
-import { TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { buscarCandidatos } from '../escaner.js?v=40';
-import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=40';
-import { textosDe } from '../alias.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { normalizar, euros, esc, tap } from '../util.js?v=40';
+import { POR_ID, PRODUCTOS } from '../estado.js?v=41';
+import { TIENDA_POR_ID } from '../tiendas.js?v=41';
+import { buscarCandidatos } from '../escaner.js?v=41';
+import { seccionDe, SECCION_POR_ID } from '../secciones.js?v=41';
+import { textosDe } from '../alias.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { normalizar, euros, esc, tap } from '../util.js?v=41';
 
 let e = null;   // estado de la revisión; null = cerrada
 
@@ -107,14 +107,14 @@ function tarjeta(l, i) {
         <div><small>Creemos que es</small><b>${esc(propuesta.n)}</b></div>
         <span class="rv-chip">${sug ? 'Muy probable' : 'Probable'}</span></div>
       <div class="rv-acciones">
-        <button class="btn-principal rv-si" data-rv-cand="${i}:${propuesta.id}">Sí, es este</button>
+        <button class="btn-principal rv-si" data-rv-cand="${i}:${esc(propuesta.id)}">Sí, es este</button>
         <button class="btn-secundario" data-rv-cambiar="${i}">Cambiar</button></div></article>`;
   }
   if (cand.length >= 2) {
     return `<article class="rv-card">${cab}
       <p class="rv-nota">Hay dos productos parecidos. ¿Cuál es?</p>
       <div class="rv-cands">${cand.map(p => `
-        <button class="rv-cand" data-rv-cand="${i}:${p.id}"><span class="rv-ico">${iconoHTML(p)}</span>${esc(p.n)}</button>`).join('')}</div>
+        <button class="rv-cand" data-rv-cand="${i}:${esc(p.id)}"><span class="rv-ico">${iconoHTML(p)}</span>${esc(p.n)}</button>`).join('')}</div>
       <div class="rv-acciones">
         <button class="btn-secundario" data-rv-cambiar="${i}">Otro producto</button>
         <button class="btn-secundario" data-rv-nuevo="${i}">Crear nuevo</button></div></article>`;
@@ -180,7 +180,7 @@ function filaProducto(p) {
   const n = textosDe(p.id).length;
   const sec = SECCION_POR_ID[seccionDe(p)]?.nombre || '';
   const sel = e.elegido === p.id;
-  return `<button class="rv-fila" role="radio" aria-checked="${sel}" data-rv-sel="${p.id}">
+  return `<button class="rv-fila" role="radio" aria-checked="${sel}" data-rv-sel="${esc(p.id)}">
     <span class="rv-ico">${iconoHTML(p)}</span>
     <span class="rv-fila-t"><b>${esc(p.n)}</b><small>${esc(sec)}${n ? ` · ${n} ${n === 1 ? 'texto' : 'textos'} de ticket` : ''}</small></span>
     <span class="rv-radio" aria-hidden="true">${sel ? '✓' : ''}</span></button>`;

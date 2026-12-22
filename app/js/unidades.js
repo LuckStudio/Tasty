@@ -129,6 +129,12 @@ export function atajos(base) {
 }
 
 /* Formato legible: 0.5 kg -> "500 g"; 1.25 l -> "1,25 L" */
+/* De la unidad mínima a como se dice: 1500 g -> «1,5 kg», 3 ud -> «3 ud» */
+export function cantidadLegible(cant, unidad) {
+  if (unidad === 'ud' || !(cant >= 1000)) return formatearCantidad(cant, unidad);
+  return formatearCantidad(cant / 1000, unidad === 'ml' ? 'l' : unidad === 'g' ? 'kg' : unidad);
+}
+
 export function formatearCantidad(valor, unidad) {
   const u = unidadNormal(unidad) || unidad;
   let v = valor, s = u;

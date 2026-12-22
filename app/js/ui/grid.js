@@ -4,13 +4,13 @@
    ============================================================ */
 
 import { PRODUCTOS, cantidad, alternar, sumar, estado, anadirLibre }
-  from '../estado.js?v=40';
-import { CATEGORIAS, FRECUENCIAS } from '../../datos/categorias.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
+  from '../estado.js?v=41';
+import { CATEGORIAS, FRECUENCIAS } from '../../datos/categorias.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
 import { sugerencias, descartarSugerencia, periodicidad,
-         textoOrigen } from '../reposicion.js?v=40';
-import { masBaratoQue } from '../precios.js?v=40';
-import { normalizar, tap } from '../util.js?v=40';
+         textoOrigen } from '../reposicion.js?v=41';
+import { masBaratoQue } from '../precios.js?v=41';
+import { normalizar, tap, esc } from '../util.js?v=41';
 
 let raiz, busqueda = '';
 const plegadas = new Set(
@@ -141,12 +141,12 @@ function filtrar() {
 function botonHTML(p) {
   const c = cantidad(p.id);
   return `
-    <button class="prod" data-id="${p.id}" aria-pressed="${c > 0}">
+    <button class="prod" data-id="${esc(p.id)}" aria-pressed="${c > 0}">
       <span class="prod-icono">${iconoHTML(p)}</span>
-      <span class="prod-nombre">${p.n}</span>
+      <span class="prod-nombre">${esc(p.n)}</span>
       <span class="prod-cant" ${c > 1 ? '' : 'hidden'}>×${c}</span>
       ${c > 0 ? `<span class="prod-quitar" role="button" tabindex="0"
-                       aria-label="Quitar ${p.n} de la lista">×</span>` : ''}
+                       aria-label="Quitar ${esc(p.n)} de la lista">×</span>` : ''}
     </button>`;
 }
 
@@ -182,15 +182,15 @@ function seccionSugeridos() {
 function botonSugerido({ producto: p, dias, periodo, origen }) {
   const c = cantidad(p.id);
   return `
-    <button class="prod prod-sug" data-id="${p.id}" aria-pressed="${c > 0}"
+    <button class="prod prod-sug" data-id="${esc(p.id)}" aria-pressed="${c > 0}"
             title="Lo compras cada ${periodo} días · ${textoOrigen(origen, 0)}">
       <span class="prod-icono">${iconoHTML(p)}</span>
-      <span class="prod-nombre">${p.n}</span>
+      <span class="prod-nombre">${esc(p.n)}</span>
       <span class="prod-hace">hace ${dias} d</span>
       <span class="prod-cant" ${c > 1 ? '' : 'hidden'}>×${c}</span>
       <span class="prod-descartar" role="button" tabindex="0"
-            data-descartar-sug="${p.id}"
-            aria-label="No sugerir ${p.n}">×</span>
+            data-descartar-sug="${esc(p.id)}"
+            aria-label="No sugerir ${esc(p.n)}">×</span>
     </button>`;
 }
 
@@ -200,7 +200,7 @@ function seccionHTML(clave, titulo, productos) {
   return `
     <section class="seccion" data-clave="${clave}" data-abierta="${abierta}">
       <button class="seccion-cab" aria-expanded="${abierta}">
-        <h2>${titulo}</h2>
+        <h2>${esc(titulo)}</h2>
         <span class="seccion-cuenta">${productos.length}</span>
         <span class="seccion-flecha" aria-hidden="true"></span>
       </button>

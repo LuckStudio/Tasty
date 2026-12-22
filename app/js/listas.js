@@ -15,7 +15,7 @@
    de contexto, no un modelo de datos nuevo por todas partes.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
+import { datos, guardar } from './almacen.js?v=41';
 
 export const EMOJIS = ['🛒', '🏠', '🏖️', '💼', '🎉', '🐾', '🍳', '🧰', '🌿', '🎁'];
 
@@ -131,6 +131,7 @@ export function borrarLista(id) {
 
   const eraLaActiva = datos.listaActiva === id;
   datos.listas.splice(i, 1);
+  delete datos.necesita?.[id];
 
   if (eraLaActiva) {
     /* Al borrar la que se estaba usando se salta a la primera,
@@ -150,6 +151,7 @@ export function vaciarLista(id) {
   const l = listas().find(x => x.id === id);
   if (!l) return;
   l.lista = {}; l.libres = []; l.urgencia = {};
+  delete datos.necesita?.[id];
   if (datos.listaActiva === id) {
     datos.lista = {}; datos.libres = []; datos.urgencia = {};
   }

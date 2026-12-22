@@ -21,6 +21,7 @@
      marcas       exigencias de marca por producto
      recetas      dieta: qué se cocina y con qué
      urgencia     fecha límite de un producto de la lista
+     necesita     cuánto pide el menú de cada producto, por lista
      recordatorios avisos programados de hacer la compra
      ajustes      preferencias de la app
 
@@ -65,6 +66,7 @@ const INICIAL = {
   menu: {},
   bloques: {},
   cocinadas: {},
+  necesita: {},
   ajustes: { vista: 'frecuencia', agrupar: 'categoria' }
 };
 
@@ -152,13 +154,55 @@ function migrar(datos) {
   return datos;
 }
 
+/* ------------------------------------------------------------
+   LEER SIN PERDER NADA
+
+   Si lo guardado no se entiende (un corte a mitad de escritura, un
+   navegador que lo estropea), se aparta tal cual en otra clave ANTES
+   de empezar de cero. Así siempre queda algo que recuperar.
+   ------------------------------------------------------------ */
+const RESCATE = CLAVE + '_rescate_';
+
+function apartar(bruto) {
+  const clave = RESCATE + Date.now();
+  try { localStorage.setItem(clave, bruto); }
+  catch {
+    /* No cabe dos veces: se mueve en lugar de copiarse */
+    try { localStorage.removeItem(CLAVE); localStorage.setItem(clave, bruto); }
+    catch { try { localStorage.setItem(CLAVE, bruto); } catch { /* sin sitio */ } }
+  }
+}
+
+const tipo = v => Array.isArray(v) ? 'lista' : v === null ? 'nada' : typeof v;
+
+/* Convierte lo guardado en datos usables. `roto` dice si hubo que
+   sustituir alguna parte que no tenía la forma que debía. */
+function interpretar(bruto) {
+  const leido = JSON.parse(bruto);
+  if (tipo(leido) !== 'object') throw new Error('No son los datos de la app');
+  const d = { ...structuredClone(INICIAL), ...leido };
+  let roto = false;
+  for (const [k, v] of Object.entries(INICIAL)) {
+    if (v !== null && tipo(d[k]) !== tipo(v)) { d[k] = structuredClone(v); roto = true; }
+  }
+  return { datos: migrar(d), roto };
+}
+
+let visto = null;        // lo último que se sabe que hay guardado
+let cerrado = false;     // tras borrar todo no se vuelve a escribir
+
 function leer() {
+  let bruto = null;
+  try { bruto = localStorage.getItem(CLAVE); } catch { /* sin almacenamiento */ }
+  visto = bruto;
+  if (!bruto) return structuredClone(INICIAL);
   try {
-    const bruto = localStorage.getItem(CLAVE);
-    if (!bruto) return structuredClone(INICIAL);
-    return migrar({ ...structuredClone(INICIAL), ...JSON.parse(bruto) });
+    const r = interpretar(bruto);
+    if (r.roto) apartar(bruto);
+    return r.datos;
   } catch (e) {
-    console.warn('No se pudo leer el almacén, se empieza de cero.', e);
+    console.warn('No se pudo leer el almacén: se aparta y se empieza de cero.', e);
+    apartar(bruto);
     return structuredClone(INICIAL);
   }
 }
@@ -168,21 +212,177 @@ function leer() {
    pisaría los cambios de los demás. */
 export const datos = leer();
 
+/* ---------- lo apartado ---------- */
+
+export function rescates() {
+  try {
+    return Object.keys(localStorage).filter(k => k.startsWith(RESCATE)).sort()
+      .map(clave => ({ clave, fecha: Number(clave.slice(RESCATE.length)), texto: localStorage.getItem(clave) }));
+  } catch { return []; }
+}
+export function borrarRescates() {
+  for (const r of rescates()) localStorage.removeItem(r.clave);
+}
+
+/* ------------------------------------------------------------
+   LA APP ABIERTA EN DOS VENTANAS
+
+   Cada ventana tiene su copia en memoria. Antes de escribir se mira si
+   otra ha guardado algo entretanto y, si es así, se juntan los cambios
+   de las dos partiendo de lo último que ambas conocían.
+
+     base     lo último que esta ventana leyó o escribió
+     mio      lo que tiene ahora
+     suyo     lo que ha guardado la otra
+   ------------------------------------------------------------ */
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+
+/* Con qué se reconoce cada elemento de una lista: su id, su clave o,
+   en las de textos, el propio texto. null si no hay forma fiable. */
+function claveDeLista(...listas) {
+  const todos = listas.flat();
+  if (todos.every(x => typeof x === 'string' || typeof x === 'number')) return x => String(x);
+  for (const c of ['id', 'clave']) {
+    if (todos.every(x => x && typeof x === 'object' && x[c] != null)
+        && listas.every(l => new Set(l.map(x => x[c])).size === l.length)) return x => String(x[c]);
+  }
+  return null;
+}
+
+export function juntar(base, mio, suyo) {
+  if (igual(mio, suyo) || igual(suyo, base)) return mio;
+  if (igual(mio, base)) return suyo;
+
+  if (tipo(mio) === 'lista' && tipo(suyo) === 'lista') {
+    const b = tipo(base) === 'lista' ? base : [];
+    const k = claveDeLista(b, mio, suyo);
+    if (!k) return mio;
+    const mapa = l => new Map(l.map(x => [k(x), x]));
+    const B = mapa(b), M = mapa(mio), S = mapa(suyo), sale = [];
+    for (const [c, x] of M) {
+      if (S.has(c)) sale.push(juntar(B.get(c), x, S.get(c)));
+      else if (!B.has(c) || !igual(B.get(c), x)) sale.push(x);     // nuevo o cambiado aquí
+    }
+    for (const [c, x] of S) {
+      if (!M.has(c) && (!B.has(c) || !igual(B.get(c), x))) sale.push(x);
+    }
+    return sale;
+  }
+
+  if (tipo(mio) === 'object' && tipo(suyo) === 'object') {
+    const b = tipo(base) === 'object' ? base : {}, sale = {};
+    for (const k of new Set([...Object.keys(mio), ...Object.keys(suyo)])) {
+      const enB = tiene(b, k);
+      if (tiene(mio, k) && tiene(suyo, k)) sale[k] = juntar(enB ? b[k] : undefined, mio[k], suyo[k]);
+      else {
+        const v = tiene(mio, k) ? mio[k] : suyo[k];
+        if (!enB || !igual(b[k], v)) sale[k] = v;                  // si no, la otra parte lo quitó
+      }
+    }
+    return sale;
+  }
+  return mio;
+}
+
+/* La copia de trabajo y la lista activa son lo mismo */
+function volcarListaActiva() {
+  const l = (datos.listas || []).find(x => x.id === datos.listaActiva);
+  if (l) { l.lista = datos.lista; l.libres = datos.libres; l.urgencia = datos.urgencia; }
+}
+
+/* Mete en memoria lo que ha guardado otra ventana. */
+function absorber(bruto) {
+  let suyo, base;
+  try {
+    suyo = interpretar(bruto).datos;
+    base = visto ? interpretar(visto).datos : structuredClone(INICIAL);
+  } catch { return false; }
+
+  volcarListaActiva();
+  const activa = datos.listaActiva;        // cada ventana sigue en su lista
+  const nuevo = juntar(base, structuredClone(datos), suyo);
+  for (const k of Object.keys(datos)) if (!tiene(nuevo, k)) delete datos[k];
+  Object.assign(datos, nuevo);
+
+  const l = datos.listas.find(x => x.id === activa) || datos.listas[0];
+  if (l) {
+    datos.listaActiva = l.id;
+    datos.lista = l.lista || {}; datos.libres = l.libres || []; datos.urgencia = l.urgencia || {};
+  }
+  visto = bruto;
+  return true;
+}
+
+function avisarApp(nombre, detail) {
+  if (typeof document === 'undefined') return;
+  setTimeout(() => document.dispatchEvent(new CustomEvent(nombre, { detail })), 0);
+}
+
+/* ---------- guardar ---------- */
+
 let pendienteGuardar = null;
+let fallando = false;
+export const noSeGuarda = () => fallando;
 
 export function guardar() {
   /* Se agrupa en una sola escritura por frame para no castigar
      el almacenamiento cuando se tocan muchos botones seguidos */
   clearTimeout(pendienteGuardar);
-  pendienteGuardar = setTimeout(() => {
-    try {
-      localStorage.setItem(CLAVE, JSON.stringify(datos));
-    } catch (e) {
-      console.error('El almacenamiento está lleno.', e);
+  pendienteGuardar = setTimeout(guardarYa, 120);
+}
+
+export function guardarYa() {
+  clearTimeout(pendienteGuardar);
+  pendienteGuardar = null;
+  if (cerrado) return false;
+  try {
+    const hay = localStorage.getItem(CLAVE);
+    if (hay && hay !== visto && absorber(hay)) avisarApp('almacen-externo');
+    const texto = JSON.stringify(datos);
+    if (texto !== hay) localStorage.setItem(CLAVE, texto);
+    visto = texto;
+    if (fallando) { fallando = false; avisarApp('almacen-estado'); }
+    return true;
+  } catch (e) {
+    console.error('No se ha podido guardar.', e);
+    if (!fallando) { fallando = true; avisarApp('almacen-estado'); }
+    return false;
+  }
+}
+
+/* Al volver a la app puede que otra ventana haya cambiado algo */
+function ponerseAlDia() {
+  if (cerrado) return;
+  try {
+    const hay = localStorage.getItem(CLAVE);
+    if (hay && hay !== visto && absorber(hay)) avisarApp('almacen-externo');
+  } catch { /* sin almacenamiento */ }
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', e => {
+    if (e.key !== CLAVE && e.key !== null) return;
+    if (e.newValue === null) {
+      /* En otra ventana se ha borrado todo: esta no lo resucita */
+      cerrado = true;
+      location.reload();
+      return;
     }
-  }, 120);
+    ponerseAlDia();
+  });
+  /* Cerrar la app justo después de tocar algo no pierde el cambio */
+  window.addEventListener('pagehide', () => { if (pendienteGuardar) guardarYa(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { if (pendienteGuardar) guardarYa(); }
+    else ponerseAlDia();
+  });
 }
 
 export function borrarTodo() {
+  cerrado = true;
+  clearTimeout(pendienteGuardar);
+  pendienteGuardar = null;
   localStorage.removeItem(CLAVE);
+  borrarRescates();
 }

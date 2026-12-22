@@ -7,14 +7,14 @@
    Gráfico SVG propio, sin librerías.
    ============================================================ */
 
-import { POR_ID } from '../estado.js?v=40';
-import { datos } from '../almacen.js?v=40';
-import { TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { preciosDe, SUFIJO_BASE } from '../precios.js?v=40';
-import { serie, recortar, tendencia, porTienda, baseAUnidad } from '../historial.js?v=40';
-import { formatearCantidad } from '../unidades.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { euros, esc, tap } from '../util.js?v=40';
+import { POR_ID } from '../estado.js?v=41';
+import { datos } from '../almacen.js?v=41';
+import { TIENDA_POR_ID } from '../tiendas.js?v=41';
+import { preciosDe, SUFIJO_BASE } from '../precios.js?v=41';
+import { serie, recortar, tendencia, porTienda, baseAUnidad } from '../historial.js?v=41';
+import { formatearCantidad } from '../unidades.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { euros, esc, tap } from '../util.js?v=41';
 
 let id = null, periodo = 6, unidad = 'base', raiz = null, volver = 'grid';
 

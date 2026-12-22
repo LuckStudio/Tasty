@@ -4,11 +4,11 @@
 
 import { PERIODOS, resumen, porMes, porCategoria, porTienda,
          topProductos, historialPrecio, categoriasSinDatos,
-         claveMes } from '../stats.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { euros } from '../util.js?v=40';
+         claveMes } from '../stats.js?v=41';
+import { POR_ID } from '../estado.js?v=41';
+import { TIENDA_POR_ID } from '../tiendas.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { euros, esc } from '../util.js?v=41';
 
 let periodo = 'tres';
 
@@ -22,7 +22,7 @@ function barrasHorizontales(filas) {
   return filas.map(f => `
     <div class="st-fila">
       <div class="st-fila-cab">
-        <span>${f.nombre}<em>${f.pct}%</em></span>
+        <span>${esc(f.nombre)}<em>${f.pct}%</em></span>
         <b>${euros(f.total)}</b>
       </div>
       <div class="st-barra"><i style="width:${Math.max(f.pct, 1)}%"></i></div>
@@ -43,8 +43,8 @@ function graficoMeses() {
              data-cero="${f.total === 0}">
           <span class="st-mes-val">${f.total ? Math.round(f.total) : ''}</span>
           <i style="height:${Math.max(f.pct, 1.5)}%"
-             title="${f.nombre}: ${euros(f.total)}"></i>
-          <span class="st-mes-pie">${f.nombre}</span>
+             title="${esc(f.nombre)}: ${euros(f.total)}"></i>
+          <span class="st-mes-pie">${esc(f.nombre)}</span>
         </div>`).join('')}
     </div>`;
 }
@@ -157,10 +157,10 @@ export function pintarStats(raiz) {
     <div class="st-bloque">
       <h2>Dónde se va el dinero</h2>
       ${top.map(f => `
-        <button class="st-prod" ${f.id ? `data-ver-prod="${f.id}"` : ''}>
+        <button class="st-prod" ${f.id ? `data-ver-prod="${esc(f.id)}"` : ''}>
           <span class="res-icono">${f.id && POR_ID[f.id]
             ? iconoHTML(POR_ID[f.id]) : '<span aria-hidden="true">✏️</span>'}</span>
-          <span class="st-prod-n">${f.nombre}
+          <span class="st-prod-n">${esc(f.nombre)}
             <em>${f.veces} ${f.veces === 1 ? 'compra' : 'compras'} ·
                 ${f.unidades} ${f.unidades === 1 ? 'unidad' : 'unidades'}</em></span>
           <b>${euros(f.total)}</b>
@@ -176,8 +176,8 @@ function selectorPeriodo() {
   return `
     <div class="st-periodos" role="group" aria-label="Periodo">
       ${PERIODOS.map(p => `
-        <button data-periodo="${p.id}"
-                aria-pressed="${periodo === p.id}">${p.nombre}</button>`).join('')}
+        <button data-periodo="${esc(p.id)}"
+                aria-pressed="${periodo === p.id}">${esc(p.nombre)}</button>`).join('')}
     </div>`;
 }
 

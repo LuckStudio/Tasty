@@ -14,7 +14,7 @@
    para avisar al usuario.
    ============================================================ */
 
-import { normalizar } from './util.js?v=40';
+import { normalizar } from './util.js?v=41';
 
 const r2 = n => Math.round(n * 100) / 100;
 const num = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));

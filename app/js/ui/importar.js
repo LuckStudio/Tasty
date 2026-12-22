@@ -7,8 +7,8 @@
    guarda el histórico completo sin perder lo que ya tenía.
    ============================================================ */
 
-import { validarCopia, fusionar, cuantoHay } from '../datos-io.js?v=40';
-import { euros, $, tap } from '../util.js?v=40';
+import { validarCopia, fusionar, cuantoHay } from '../datos-io.js?v=41';
+import { euros, $, tap } from '../util.js?v=41';
 
 let raiz, previa = null;
 

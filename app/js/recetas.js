@@ -17,9 +17,9 @@
    para poder cocinar lo que tienes planeado.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { POR_ID, PRODUCTOS } from './estado.js?v=40';
-import { nuevoId, normalizar } from './util.js?v=40';
+import { datos, guardar } from './almacen.js?v=41';
+import { POR_ID, PRODUCTOS } from './estado.js?v=41';
+import { nuevoId, normalizar, limpiarDeFuera } from './util.js?v=41';
 
 export const COMIDAS = [
   { id: 'desayuno', nombre: 'Desayuno', orden: 1 },
@@ -364,7 +364,7 @@ export function recetasTexto() {
 
 export function validarRecetas(texto) {
   let d;
-  try { d = JSON.parse(String(texto).trim()); }
+  try { d = limpiarDeFuera(JSON.parse(String(texto).trim())); }
   catch { return { ok: false, error: 'Eso no es un archivo de recetas válido.' }; }
 
   if (!d || typeof d !== 'object') {

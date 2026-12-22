@@ -21,11 +21,12 @@
    y nunca finge que lo tiene ni que no.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { POR_ID } from './estado.js?v=40';
-import { cantidad as enLista, sumar as sumarALista } from './estado.js?v=40';
-import { convertir, unidadNormal, formatearCantidad } from './unidades.js?v=40';
-import { preciosDe } from './precios.js?v=40';
+import { datos, guardar } from './almacen.js?v=41';
+import { POR_ID } from './estado.js?v=41';
+import { cantidad as enLista, sumar as sumarALista } from './estado.js?v=41';
+import { convertir, unidadNormal, formatearCantidad } from './unidades.js?v=41';
+import { preciosDe } from './precios.js?v=41';
+import { esBasico } from './basicos.js?v=41';
 
 const oyentes = new Set();
 export function suscribirDespensa(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }
@@ -144,7 +145,7 @@ export const esFalta = estado => estado === 'falta' || estado === 'agotado';
    De cada línea se suma lo que se llevó, en este orden de fiabilidad:
      1. la cantidad anotada (0,5 kg)
      2. producto que se vende por unidades: las unidades
-     3. el formato que se sabe de esa tienda × lo comprado
+     3. el formato que se sabe (de esa tienda o, si no, de otra) × lo comprado
      4. si nada de eso, solo se sabe que hay */
 export function desdeTicket(ticket) {
   let cambios = 0;
@@ -156,7 +157,8 @@ export function desdeTicket(ticket) {
     if (l.q?.v > 0) { sumarStock(l.id, l.q.v, l.q.u); cambios++; continue; }
     if (p.u === 'ud') { sumarStock(l.id, cant, 'ud'); cambios++; continue; }
 
-    const fila = preciosDe(l.id).find(f => f.tienda === ticket.tienda && f.cantidad && f.unidad);
+    const conFormato = preciosDe(l.id).filter(f => f.cantidad && f.unidad);
+    const fila = conFormato.find(f => f.tienda === ticket.tienda) || conFormato[0];
     if (fila) { sumarStock(l.id, fila.cantidad * cant, fila.unidad); cambios++; continue; }
 
     confirmarHay(l.id);                      // se sabe que hay, sin cantidad
@@ -169,11 +171,17 @@ export function desdeTicket(ticket) {
 export function descontarReceta(receta, raciones = null) {
   const factor = (raciones || receta.raciones || 1) / (receta.raciones || 1);
   let descontados = 0, sinCuantificar = 0;
+  const dudosos = [];
   for (const ing of receta.ingredientes || []) {
-    if (!ing.id || ing.sinCantidad || !(ing.cant > 0)) continue;
-    restarStock(ing.id, ing.cant * factor, ing.unidad) ? descontados++ : sinCuantificar++;
+    if (!ing.id || !POR_ID[ing.id]) continue;
+    const seSabe = !ing.sinCantidad && ing.cant > 0;
+    if (seSabe && restarStock(ing.id, ing.cant * factor, ing.unidad)) { descontados++; continue; }
+    if (seSabe) sinCuantificar++;
+    /* Se ha usado, pero no se sabe cuánto queda: se pregunta al terminar.
+       De un básico (aceite, sal…) no: no se acaba en una receta. */
+    if (!esBasico(POR_ID[ing.id]) && stockDe(ing.id)?.estado !== 'agotado') dudosos.push(ing.id);
   }
-  return { descontados, sinCuantificar };
+  return { descontados, sinCuantificar, dudosos };
 }
 
 /* ---------- «se acaba»: va a la lista sin duplicar ---------- */

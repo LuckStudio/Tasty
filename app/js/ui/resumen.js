@@ -5,15 +5,16 @@
    ============================================================ */
 
 import { estado, seleccionados, sumar, quitar, quitarLibre,
-         anadirLibre, totalArticulos, fijarAgrupacion } from '../estado.js?v=40';
-import { CATEGORIAS } from '../../datos/categorias.js?v=40';
-import { TIENDA_POR_ID, TIENDAS } from '../tiendas.js?v=40';
+         anadirLibre, totalArticulos, fijarAgrupacion, necesidadDe } from '../estado.js?v=41';
+import { cantidadLegible } from '../unidades.js?v=41';
+import { CATEGORIAS } from '../../datos/categorias.js?v=41';
+import { TIENDA_POR_ID, TIENDAS } from '../tiendas.js?v=41';
 import { estimarLista, compararTiendas, tiendaPreferida,
-         preciosDe, marcaDe } from '../precios.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
+         preciosDe, marcaDe } from '../precios.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
 import { urgenciaDe, fijarUrgencia, textoUrgencia, nivelUrgencia,
-         urgentes } from '../reposicion.js?v=40';
-import { euros, tap } from '../util.js?v=40';
+         urgentes } from '../reposicion.js?v=41';
+import { euros, tap, esc, diaLocal } from '../util.js?v=41';
 
 let raiz;
 
@@ -112,7 +113,7 @@ function abrirUrgencia(id) {
   const enDias = n => {
     const d = new Date(hoy);
     d.setDate(d.getDate() + n);
-    return d.toISOString().slice(0, 10);
+    return diaLocal(d);
   };
 
   const opciones = [
@@ -138,24 +139,25 @@ function lineaProducto({ producto: p, cantidad: c }) {
   return `
     <div class="res-linea" ${urg ? `data-urg="${nivel}"` : ''}>
       <span class="res-icono">${iconoHTML(p)}</span>
-      <button class="res-nombre" data-ficha="${p.id}"
-              style="text-align:left" aria-label="Ver precios de ${p.n}">
-        ${p.n}
+      <button class="res-nombre" data-ficha="${esc(p.id)}"
+              style="text-align:left" aria-label="Ver precios de ${esc(p.n)}">
+        ${esc(p.n)}
+        ${necesidadDe(p.id) ? `<em class="res-menu">Menú: ${cantidadLegible(necesidadDe(p.id).cant, necesidadDe(p.id).unidad)}</em>` : ''}
         ${urg ? `<em class="res-urg">${textoUrgencia(urg)}</em>` : ''}
         ${marcaDe(p.id)?.estricta
-          ? `<em class="res-marca">${marcaDe(p.id).texto || 'Marca concreta'}</em>` : ''}
+          ? `<em class="res-marca">${esc(marcaDe(p.id).texto || "Marca concreta")}</em>` : ''}
       </button>
-      <button class="res-reloj" data-urgencia="${p.id}"
-              aria-label="Fecha límite de ${p.n}"
+      <button class="res-reloj" data-urgencia="${esc(p.id)}"
+              aria-label="Fecha límite de ${esc(p.n)}"
               data-puesta="${!!urg}">⏱</button>
       ${precio != null ? `<span class="res-precio">${euros(precio)}</span>` : ''}
       <span class="res-pasos">
-        <button data-menos="${p.id}" aria-label="Quitar uno de ${p.n}">−</button>
+        <button data-menos="${esc(p.id)}" aria-label="Quitar uno de ${esc(p.n)}">−</button>
         <span>${c}</span>
-        <button data-mas="${p.id}" aria-label="Añadir uno de ${p.n}">+</button>
+        <button data-mas="${esc(p.id)}" aria-label="Añadir uno de ${esc(p.n)}">+</button>
       </span>
-      <button class="res-quitar" data-quitar="${p.id}"
-              aria-label="Sacar ${p.n} de la lista">${ICONO_X}</button>
+      <button class="res-quitar" data-quitar="${esc(p.id)}"
+              aria-label="Sacar ${esc(p.n)} de la lista">${ICONO_X}</button>
     </div>`;
 }
 
@@ -163,9 +165,9 @@ function lineaLibre(texto, i) {
   return `
     <div class="res-linea">
       <span class="res-icono" aria-hidden="true">✏️</span>
-      <span class="res-nombre">${texto}<em>Escrito a mano</em></span>
+      <span class="res-nombre">${esc(texto)}<em>Escrito a mano</em></span>
       <button class="res-quitar" data-quitar-libre="${i}"
-              aria-label="Sacar ${texto} de la lista">${ICONO_X}</button>
+              aria-label="Sacar ${esc(texto)} de la lista">${ICONO_X}</button>
     </div>`;
 }
 
@@ -198,7 +200,7 @@ function panelPresupuesto(lista) {
         los únicos con precio en todos estos supermercados:</p>
         ${comp.filas.map((t, i) => `
           <div class="pr-tienda" data-mejor="${i === 0}">
-            <span>${t.nombre}${i === 0 ? '<em>más barato</em>' : ''}</span>
+            <span>${esc(t.nombre)}${i === 0 ? '<em>más barato</em>' : ''}</span>
             <b>${euros(t.total)}</b>
           </div>`).join('')}
         ${ahorro > 0.01 ? `
@@ -219,7 +221,7 @@ function panelUrgentes() {
       <b>Con fecha</b>
       ${filas.map(f => `
         <div class="res-urgente" data-nivel="${f.nivel}">
-          <span>${f.producto.n}</span>
+          <span>${esc(f.producto.n)}</span>
           <em>${textoUrgencia(f.fecha)}</em>
         </div>`).join('')}
     </div>`;
@@ -238,9 +240,9 @@ export function pintarResumen() {
     raiz.innerHTML = `
       <div class="vacio">
         <p><strong>La lista está vacía</strong>
-        Toca productos en el grid y aparecerán aquí listos para compartir.</p>
+        Toca lo que necesites en Productos y aparecerá aquí, listo para comprar o compartir.</p>
         <div class="res-acciones">
-          <button class="btn-secundario" id="ir-al-grid">Ir al grid</button>
+          <button class="btn-secundario" id="ir-al-grid">Ir a Productos</button>
         </div>
       </div>`;
     return;
@@ -265,7 +267,7 @@ export function pintarResumen() {
       const sub = grupo.reduce(
         (a, x) => a + (precioLinea(x.producto.id, x.cantidad) || 0), 0);
       cuerpo += `<div class="res-grupo-cab">
-        ${TIENDA_POR_ID[t]?.nombre || 'Cualquier sitio'}
+        ${esc(TIENDA_POR_ID[t]?.nombre || 'Cualquier sitio')}
         ${sub ? ` · ${euros(sub)}` : ''}</div>`;
       cuerpo += grupo.map(lineaProducto).join('');
     }
@@ -273,7 +275,7 @@ export function pintarResumen() {
     for (const cat of CATEGORIAS) {
       const grupo = items.filter(x => x.producto.c === cat.id);
       if (!grupo.length) continue;
-      cuerpo += `<div class="res-grupo-cab">${cat.nombre}</div>`;
+      cuerpo += `<div class="res-grupo-cab">${esc(cat.nombre)}</div>`;
       cuerpo += grupo.map(lineaProducto).join('');
     }
   }
@@ -289,7 +291,7 @@ export function pintarResumen() {
 
   raiz.innerHTML = `
     <div class="res-cab">
-      <h1>Lista</h1>
+      <h1>Mi lista</h1>
       <p>${plural(distintos, 'producto', 'productos')} ·
          ${plural(unidades, 'unidad', 'unidades')}</p>
     </div>

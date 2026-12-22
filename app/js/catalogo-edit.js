@@ -15,14 +15,14 @@
    repartir ids nuevos, no para clasificar.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { reconstruirCatalogo, catalogoCompleto, POR_ID } from './estado.js?v=40';
-import { CATALOGO, CATALOGO_VERSION } from '../datos/catalogo.js?v=40';
-import { CATEGORIAS, CAT_POR_ID } from '../datos/categorias.js?v=40';
-import { TIENDAS } from './tiendas.js?v=40';
-import { preferencias } from './precios.js?v=40';
-import { reconstruirTiendas } from './tiendas.js?v=40';
-import { slug, rutaIcono, normalizar } from './util.js?v=40';
+import { datos, guardar } from './almacen.js?v=41';
+import { reconstruirCatalogo, catalogoCompleto, POR_ID } from './estado.js?v=41';
+import { CATALOGO, CATALOGO_VERSION } from '../datos/catalogo.js?v=41';
+import { CATEGORIAS, CAT_POR_ID } from '../datos/categorias.js?v=41';
+import { TIENDAS } from './tiendas.js?v=41';
+import { preferencias } from './precios.js?v=41';
+import { reconstruirTiendas } from './tiendas.js?v=41';
+import { slug, rutaIcono, normalizar, limpiarDeFuera } from './util.js?v=41';
 
 const oyentes = new Set();
 export function suscribirCatalogo(fn) {
@@ -281,7 +281,7 @@ export function exportar() {
 
 export function importarSnapshot(texto) {
   let s;
-  try { s = JSON.parse(String(texto).trim()); }
+  try { s = limpiarDeFuera(JSON.parse(String(texto).trim())); }
   catch { return { ok: false, error: 'Eso no es una copia válida.' }; }
 
   if (!s || s.app !== 'lista-compra-luckstudio') {

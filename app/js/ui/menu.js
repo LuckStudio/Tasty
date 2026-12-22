@@ -6,17 +6,16 @@
    varias recetas y un número de raciones.
    ============================================================ */
 
-import { recetas as todasLasRecetas, recetaPorId } from '../recetas.js?v=40';
-import { FRANJAS, diaDe, recetasDeFranja, anadirReceta, quitarReceta, fijarRaciones,
+import { recetas as todasLasRecetas, recetaPorId } from '../recetas.js?v=41';
+import { FRANJAS, diaDe, recetasDeFranja, anadirReceta, quitarReceta, marcarCocinado, fijarRaciones,
          marcarFuera, copiarDia, copiarSemana, vaciarDia, semana, lunesDe, sumarDias, fechaISO,
          bloqueDe, consolidarSemana, faltasALaLista, disponibilidadReceta, FRANJA_POR_ID, cabeEnFranja, costeDe }
-  from '../menu.js?v=40';
+  from '../menu.js?v=41';
 import { imagenReceta, puntoReceta, diaCorto, diaLargo, diaNumero, mesCorto, nombreFranja,
-         pregunta, etiquetaDisponibilidad } from './receta-comun.js?v=40';
-import { mostrarAcaba } from './acaba.js?v=40';
-import { personas } from '../hogar.js?v=40';
-import { ultimaVezCocinada, textoHace } from '../cocina.js?v=40';
-import { normalizar, esc, tap } from '../util.js?v=40';
+         pregunta, etiquetaDisponibilidad } from './receta-comun.js?v=41';
+import { personas } from '../hogar.js?v=41';
+import { ultimaVezCocinada, textoHace } from '../cocina.js?v=41';
+import { normalizar, esc, tap } from '../util.js?v=41';
 
 /* Los tres platos principales van en columnas; la merienda, en una franja fina debajo */
 const PRINCIPALES = ['desayuno', 'comida', 'cena'];
@@ -69,7 +68,7 @@ function celdaHTML(fecha, franja, enBloque) {
   if (d.fuera[franja]) return `<button class="mn-celda mn-fuera${fina}" ${atrib}>${nombreFranja(franja)} fuera</button>`;
   if (!rs.length) return `<button class="mn-celda mn-vacia${fina}" ${atrib} aria-label="Añadir receta: ${diaLargo(fecha)} ${nombreFranja(franja).toLowerCase()}">${fina ? '+ Merienda' : '+'}</button>`;
   return `<button class="mn-celda ${enBloque ? 'mn-bloque' : ''}${fina}" ${atrib}>${fina ? '<small class="mn-etq">MERIENDA</small>' : ''}
-    ${rs.map(x => `<span class="mn-rec">${puntoReceta(x.receta)}<span>${esc(x.receta.nombre)}${x.raciones !== personas() ? ` <small>×${x.raciones}</small>` : ''}</span></span>`).join('')}</button>`;
+    ${rs.map(x => `<span class="mn-rec${x.cocinada ? ' mn-hecha' : ''}">${x.cocinada ? '<i class="mn-ok" aria-label="Cocinada">✓</i>' : puntoReceta(x.receta)}<span>${esc(x.receta.nombre)}${x.raciones !== personas() ? ` <small>×${x.raciones}</small>` : ''}</span></span>`).join('')}</button>`;
 }
 
 /* Coste aproximado de los ingredientes de lo planificado esta semana */
@@ -104,7 +103,7 @@ export function pintarMenu() {
     ${costeSemana(dias)}
 
     <div class="mn-tabla" role="grid" aria-label="Menú de la semana">
-      <div class="mn-cols" aria-hidden="true"><span></span>${PRINCIPALES.map(f => `<span>${FRANJA_POR_ID[f].corto}</span>`).join('')}</div>
+      <div class="mn-cols" aria-hidden="true"><span></span>${PRINCIPALES.map(f => `<span>${esc(FRANJA_POR_ID[f].corto)}</span>`).join('')}</div>
       ${dias.map(f => `
         <div class="mn-fila" role="row">
           <div class="mn-dia ${f === hoy ? 'mn-hoy' : ''}"><small>${diaCorto(f)}</small><b>${diaNumero(f)}</b></div>
@@ -138,6 +137,8 @@ function abrirCelda(fecha, franja) {
       accion: () => cb.alVerReceta(x.receta.id, x.raciones) });
     opciones.push({ texto: `Raciones de «${x.receta.nombre}»: ${x.raciones}`, nota: 'Tocar para cambiar',
       accion: () => setTimeout(() => menuRaciones(fecha, franja, x.receta, x.raciones), 0) });
+    if (x.cocinada) opciones.push({ texto: `«${x.receta.nombre}» no está cocinada`, nota: 'Vuelve a contar para la lista y para hoy',
+      accion: () => { marcarCocinado(fecha, franja, x.receta.id, null); pintarMenu(); } });
     opciones.push({ texto: `Quitar «${x.receta.nombre}»`, peligro: true,
       accion: () => { quitarReceta(fecha, franja, x.receta.id); pintarMenu(); } });
   }
@@ -206,11 +207,10 @@ function generarLista() {
 
 function abrirSelector(fecha, franja) {
   sel = { fecha, franja, filtro: 'todas', q: '', elegida: null, raciones: personas() };
-  mostrarAcaba(false);               // el botón flotante taparía el pie del selector
   pintarSelector();
   document.querySelector('.vista:not([hidden])')?.scrollTo?.(0, 0);
 }
-function cerrarSelector() { sel = null; mostrarAcaba(true); pintarMenu(); }
+function cerrarSelector() { sel = null; pintarMenu(); }
 
 function recetasDelSelector() {
   const q = normalizar(sel.q.trim());
@@ -232,10 +232,10 @@ function gridSelector() {
     : `Todavía no hay recetas de ${nombreFranja(sel.franja).toLowerCase()}. Puedes crearlas en «Ver todas las recetas».`}</p>`;
   return lista.map(r => {
     const e = etiquetaDisponibilidad(disponibilidadReceta(r));
-    return `<button class="sl-card" data-sl-r="${r.id}" aria-pressed="${sel.elegida === r.id}">
+    return `<button class="sl-card" data-sl-r="${esc(r.id)}" aria-pressed="${sel.elegida === r.id}">
       ${imagenReceta(r, 'rc-tarjeta')}
       <b>${esc(r.nombre)}</b>
-      <span class="sl-pie"><small>${r.ingredientes.length} ING.${ultimaVezCocinada(r.id) ? ` · ${esc(textoHace(ultimaVezCocinada(r.id)))}` : ''}</small>${e ? `<span class="rc-chip ${e.clase}">${e.texto}</span>` : ''}</span>
+      <span class="sl-pie"><small>${r.ingredientes.length} ING.${ultimaVezCocinada(r.id) ? ` · ${esc(textoHace(ultimaVezCocinada(r.id)))}` : ''}</small>${e ? `<span class="rc-chip ${e.clase}">${esc(e.texto)}</span>` : ''}</span>
     </button>`;
   }).join('');
 }
@@ -246,7 +246,7 @@ function pintarSelector() {
   raiz.innerHTML = `
     <div class="rv-cab">
       <button class="barra-btn rv-atras" id="sl-cerrar" aria-label="Cerrar">×</button>
-      <div><small class="rv-meta">${diaLargo(fecha).toUpperCase()} ${diaNumero(fecha)} · ${FRANJA_POR_ID[franja].corto}</small><h1>${pregunta(franja)}</h1></div>
+      <div><small class="rv-meta">${diaLargo(fecha).toUpperCase()} ${diaNumero(fecha)} · ${esc(FRANJA_POR_ID[franja].corto)}</small><h1>${pregunta(franja)}</h1></div>
     </div>
     <div class="pr-buscar"><input id="sl-buscar" type="search" value="${esc(sel.q)}" placeholder="Buscar receta o ingrediente" autocomplete="off" aria-label="Buscar receta"></div>
     <div class="pr-chips" role="group" aria-label="Filtros">

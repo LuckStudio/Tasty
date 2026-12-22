@@ -9,14 +9,14 @@
    supermercado y dejar la base de precios hecha.
    ============================================================ */
 
-import { PRODUCTOS, POR_ID } from '../estado.js?v=40';
+import { PRODUCTOS, POR_ID } from '../estado.js?v=41';
 import { preciosDe, guardarPrecio, borrarPrecio, calcularBase,
          aNumero, formatoBase, FORMATOS, NOMBRE_BASE, DIAS_VIEJO,
-         preferencias, alternarPreferencia } from '../precios.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID, colorTienda } from '../tiendas.js?v=40';
-import { CATEGORIAS, CAT_POR_ID } from '../../datos/categorias.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { normalizar, euros, $, tap } from '../util.js?v=40';
+         preferencias, alternarPreferencia } from '../precios.js?v=41';
+import { tiendasActivas, TIENDA_POR_ID, colorTienda } from '../tiendas.js?v=41';
+import { CATEGORIAS, CAT_POR_ID } from '../../datos/categorias.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { normalizar, euros, $, tap, esc } from '../util.js?v=41';
 
 let raiz;
 let tienda = null;          // tienda sobre la que se trabaja
@@ -181,9 +181,9 @@ export function pintarPanel() {
       </div>
       <div class="pp-tiendas">
         ${activas.map(t => `
-          <button data-pp-tienda="${t.id}" style="--marca:${t.color}">
-            <i>${t.corto}</i>
-            <span>${t.nombre}<em>${cuantosPrecios(t.id)} de ${PRODUCTOS.length}</em></span>
+          <button data-pp-tienda="${esc(t.id)}" style="--marca:${esc(t.color)}">
+            <i>${esc(t.corto)}</i>
+            <span>${esc(t.nombre)}<em>${cuantosPrecios(t.id)} de ${PRODUCTOS.length}</em></span>
           </button>`).join('')}
       </div>
       <div class="res-acciones">
@@ -195,34 +195,34 @@ export function pintarPanel() {
   const t = TIENDA_POR_ID[tienda];
 
   raiz.innerHTML = `
-    <div class="res-cab pp-cab" style="--marca:${t.color}">
-      <h1>${t.nombre}</h1>
+    <div class="res-cab pp-cab" style="--marca:${esc(t.color)}">
+      <h1>${esc(t.nombre)}</h1>
       <p><span id="pp-cuenta">0</span> productos en pantalla ·
          ${cuantosPrecios(tienda)} con precio</p>
     </div>
 
     <div class="pp-tiendas pp-tiendas-mini">
       ${activas.map(x => `
-        <button data-pp-tienda="${x.id}" style="--marca:${x.color}"
-                aria-pressed="${x.id === tienda}"><i>${x.corto}</i></button>`).join('')}
+        <button data-pp-tienda="${esc(x.id)}" style="--marca:${esc(x.color)}"
+                aria-pressed="${x.id === tienda}"><i>${esc(x.corto)}</i></button>`).join('')}
     </div>
 
     <div class="st-periodos">
       ${FILTROS.map(f => `
-        <button data-pp-filtro="${f.id}"
-                aria-pressed="${filtro === f.id}">${f.nombre}</button>`).join('')}
+        <button data-pp-filtro="${esc(f.id)}"
+                aria-pressed="${filtro === f.id}">${esc(f.nombre)}</button>`).join('')}
     </div>
 
     <div class="pp-cats">
       <button data-pp-cat="todas" aria-pressed="${categoria === 'todas'}">Todas</button>
       ${CATEGORIAS.map(c => `
-        <button data-pp-cat="${c.id}"
-                aria-pressed="${categoria === c.id}">${c.nombre}</button>`).join('')}
+        <button data-pp-cat="${esc(c.id)}"
+                aria-pressed="${categoria === c.id}">${esc(c.nombre)}</button>`).join('')}
     </div>
 
     <div class="ga-buscador" style="margin:1rem var(--pad-x) 0">
       <input id="pp-buscar" type="text" placeholder="Buscar producto"
-             value="${busqueda}" autocomplete="off">
+             value="${esc(busqueda)}" autocomplete="off">
     </div>
 
     <div id="pp-lista"></div>
@@ -246,17 +246,17 @@ function filaHTML(p) {
   const enPlanB = preferencias(p.id).includes(tienda) && !esPreferida;
 
   return `
-    <div class="pp-fila" data-id="${p.id}" data-viejo="${!!actual?.viejo}">
+    <div class="pp-fila" data-id="${esc(p.id)}" data-viejo="${!!actual?.viejo}">
       <span class="res-icono">${iconoHTML(p)}</span>
 
       <div class="pp-datos">
-        <span class="pp-nombre">${p.n}
+        <span class="pp-nombre">${esc(p.n)}
           <em>${CAT_POR_ID[p.c]?.nombre || ''} · ${NOMBRE_BASE[p.u]}</em></span>
 
         <div class="pp-campos">
           <label class="cmp-precio">
-            <span class="sr">Precio de ${p.n}</span>
-            <input type="text" inputmode="decimal" data-pp-precio="${p.id}"
+            <span class="sr">Precio de ${esc(p.n)}</span>
+            <input type="text" inputmode="decimal" data-pp-precio="${esc(p.id)}"
                    value="${actual?.formato != null
                      ? String(actual.formato).replace('.', ',') : ''}"
                    placeholder="0,00" enterkeyhint="next" autocomplete="off">
@@ -266,18 +266,18 @@ function filaHTML(p) {
           <span class="pp-por">por</span>
 
           <label class="ga-mini">
-            <span class="sr">Formato de ${p.n}</span>
-            <input type="text" inputmode="decimal" data-pp-cant="${p.id}"
+            <span class="sr">Formato de ${esc(p.n)}</span>
+            <input type="text" inputmode="decimal" data-pp-cant="${esc(p.id)}"
                    value="${actual?.cantidad ?? ''}"
                    placeholder="${p.u === 'ud' ? '1' : '1'}" autocomplete="off">
           </label>
 
           <label class="pp-unidad">
             <span class="sr">Unidad</span>
-            <select data-pp-unidad="${p.id}">
+            <select data-pp-unidad="${esc(p.id)}">
               ${unidades.map(u => `
-                <option value="${u.id}"
-                  ${(actual?.unidad || p.u) === u.id ? 'selected' : ''}>${u.nombre}</option>`).join('')}
+                <option value="${esc(u.id)}"
+                  ${(actual?.unidad || p.u) === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}
             </select>
           </label>
         </div>
@@ -286,13 +286,13 @@ function filaHTML(p) {
           <span class="pp-previa">${actual?.base != null
             ? formatoBase(actual.base, p.u) : ''}</span>
           ${actual?.viejo ? `<em class="pp-caducado">+${DIAS_VIEJO} días</em>` : ''}
-          ${actual ? `<button data-pp-quitar="${p.id}">Borrar</button>` : ''}
+          ${actual ? `<button data-pp-quitar="${esc(p.id)}">Borrar</button>` : ''}
         </div>
       </div>
 
-      <button class="pp-estrella" data-pp-pref="${p.id}"
+      <button class="pp-estrella" data-pp-pref="${esc(p.id)}"
               data-estado="${esPreferida ? 'principal' : enPlanB ? 'planb' : 'no'}"
-              aria-label="Preferencia de compra de ${p.n}">
+              aria-label="Preferencia de compra de ${esc(p.n)}">
         ${esPreferida ? '★' : enPlanB ? '☆' : '☆'}
       </button>
     </div>`;

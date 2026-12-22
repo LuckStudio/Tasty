@@ -1,16 +1,16 @@
 /* ============================================================
    AVISO RÁPIDO «SE ESTÁ ACABANDO»  (pantalla 08)
    ------------------------------------------------------------
-   Botón flotante siempre a mano (también al cocinar). Con uno o dos
+   Botón en la barra de arriba, siempre a mano y sin tapar nada (también al cocinar). Con uno o dos
    toques se marca lo que se acaba o se ha acabado y pasa AL MOMENTO
    a la lista de la compra, sin duplicar si ya estaba.
    ============================================================ */
 
-import { PRODUCTOS, POR_ID } from '../estado.js?v=40';
-import { stockDe, aLaLista } from '../despensa.js?v=40';
-import { tocaHoy } from '../menu.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { normalizar, esc, tap } from '../util.js?v=40';
+import { PRODUCTOS, POR_ID } from '../estado.js?v=41';
+import { stockDe, aLaLista } from '../despensa.js?v=41';
+import { tocaHoy } from '../menu.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { normalizar, esc, tap } from '../util.js?v=41';
 
 let fab = null, fondo = null;
 let nivel = 'acaba', q = '', elegidos = new Set();
@@ -21,7 +21,7 @@ export function iniciarAcaba() {
   fab.id = 'fab-acaba';
   fab.innerHTML = '<span aria-hidden="true">＋</span> Se acaba';
   fab.setAttribute('aria-label', 'Avisar de que algo se acaba');
-  document.body.appendChild(fab);
+  document.getElementById('menu').before(fab);
 
   fondo = document.createElement('div');
   fondo.className = 'hoja-fondo';
@@ -63,8 +63,6 @@ export function iniciarAcaba() {
 /* El botón se esconde donde estorba: comprando, eligiendo tienda… */
 export function mostrarAcaba(visible) {
   if (fab) fab.hidden = !visible;
-  /* Reserva sitio al final de las pantallas para que no tape sus botones */
-  document.body.classList.toggle('con-fab', !!visible);
 }
 
 function abrir() { nivel = 'acaba'; q = ''; elegidos = new Set(); delete fondo.dataset.v; pintar(); fondo.hidden = false; }

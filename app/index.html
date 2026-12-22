@@ -2,6 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Qué puede ejecutar y con quién puede hablar la app. Aunque se colase
+     código en un ticket o una copia, el navegador no lo ejecutaría ni le
+     dejaría enviar nada fuera. Los sha256 son los de los dos scripts de
+     esta página: los recalcula versionar.py. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-r+P0DUuGDpQHOInXjZR/siWX+59Pn2EgYPzpt2cb+2k=' 'sha256-FZ49jp4JwZHfzN4X4VhOwFRnwF8nY2GBgC2bjK96qlA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Tasty</title>
 <meta name="description" content="Tasty: lista de compra, despensa, recetas y control de gasto.">
@@ -41,24 +46,24 @@
 })();
 </script>
 
-<link rel="stylesheet" href="css/base.css?v=40">
-<link rel="stylesheet" href="css/shell.css?v=40">
-<link rel="stylesheet" href="css/grid.css?v=40">
-<link rel="stylesheet" href="css/comprador.css?v=40">
-<link rel="stylesheet" href="css/ficha.css?v=40">
-<link rel="stylesheet" href="css/gastos.css?v=40">
-<link rel="stylesheet" href="css/stats.css?v=40">
-<link rel="stylesheet" href="css/admin.css?v=40">
-<link rel="stylesheet" href="css/tiendas.css?v=40">
-<link rel="stylesheet" href="css/listas.css?v=40">
-<link rel="stylesheet" href="css/cesta.css?v=40">
-<link rel="stylesheet" href="css/dieta.css?v=40">
-<link rel="stylesheet" href="css/revision.css?v=40">
-<link rel="stylesheet" href="css/historial.css?v=40">
-<link rel="stylesheet" href="css/productos.css?v=40">
-<link rel="stylesheet" href="css/ruta.css?v=40">
-<link rel="stylesheet" href="css/cocina.css?v=40">
-<link rel="stylesheet" href="css/tasty.css?v=40">
+<link rel="stylesheet" href="css/base.css?v=41">
+<link rel="stylesheet" href="css/shell.css?v=41">
+<link rel="stylesheet" href="css/grid.css?v=41">
+<link rel="stylesheet" href="css/comprador.css?v=41">
+<link rel="stylesheet" href="css/ficha.css?v=41">
+<link rel="stylesheet" href="css/gastos.css?v=41">
+<link rel="stylesheet" href="css/stats.css?v=41">
+<link rel="stylesheet" href="css/admin.css?v=41">
+<link rel="stylesheet" href="css/tiendas.css?v=41">
+<link rel="stylesheet" href="css/listas.css?v=41">
+<link rel="stylesheet" href="css/cesta.css?v=41">
+<link rel="stylesheet" href="css/dieta.css?v=41">
+<link rel="stylesheet" href="css/revision.css?v=41">
+<link rel="stylesheet" href="css/historial.css?v=41">
+<link rel="stylesheet" href="css/productos.css?v=41">
+<link rel="stylesheet" href="css/ruta.css?v=41">
+<link rel="stylesheet" href="css/cocina.css?v=41">
+<link rel="stylesheet" href="css/tasty.css?v=41">
 </head>
 
 <body>
@@ -86,12 +91,15 @@
         <button class="buscador-limpiar" id="limpiar" hidden>Limpiar</button>
       </div>
 
-      <div class="conmutador" role="group" aria-label="Cómo agrupar el grid">
+      <div class="conmutador" role="group" aria-label="Cómo agrupar los productos">
         <button data-vista-grid="frecuencia" aria-pressed="true">Frecuencia</button>
         <button data-vista-grid="tipo" aria-pressed="false">Tipo</button>
       </div>
     </div>
   </header>
+
+  <!-- Solo aparece si algo no se guarda o hubo datos dañados -->
+  <div class="alerta-datos" id="alerta-datos" role="alert" hidden></div>
 
   <!-- ================= CONTENIDO ================= -->
   <main class="vistas">
@@ -149,7 +157,7 @@
         <path d="m8 11.5 1.4 1.4L12 10.3"/>
         <path d="M14.5 12.5h3M8 17h3.5M14.5 17h3"/>
       </svg>
-      <span>Lista</span>
+      <span>Productos</span>
     </button>
 
     <button class="nav-btn" data-ir="resumen">
@@ -158,7 +166,7 @@
         <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>
       </svg>
       <span class="nav-contador" id="contador" data-vacio="true">0</span>
-      <span>Resumen</span>
+      <span>Mi lista</span>
     </button>
 
     <button class="nav-btn" data-ir="gastos">
@@ -212,79 +220,79 @@
      momento. Es la diferencia entre arrancar en medio segundo o
      en cinco.
      ============================================================ -->
-<link rel="modulepreload" href="js/alias.js?v=40">
-<link rel="modulepreload" href="js/app.js?v=40">
-<link rel="modulepreload" href="js/almacen.js?v=40">
-<link rel="modulepreload" href="js/catalogo-edit.js?v=40">
-<link rel="modulepreload" href="js/cantidad.js?v=40">
-<link rel="modulepreload" href="js/busqueda.js?v=40">
-<link rel="modulepreload" href="js/basicos.js?v=40">
-<link rel="modulepreload" href="js/hogar.js?v=40">
-<link rel="modulepreload" href="js/cocina.js?v=40">
-<link rel="modulepreload" href="js/color.js?v=40">
-<link rel="modulepreload" href="js/compra.js?v=40">
-<link rel="modulepreload" href="js/datos-io.js?v=40">
-<link rel="modulepreload" href="js/escaner.js?v=40">
-<link rel="modulepreload" href="js/lector-movil.js?v=40">
-<link rel="modulepreload" href="js/ticket-texto.js?v=40">
-<link rel="modulepreload" href="js/despensa.js?v=40">
-<link rel="modulepreload" href="js/estado.js?v=40">
-<link rel="modulepreload" href="js/fusion.js?v=40">
-<link rel="modulepreload" href="js/gastos.js?v=40">
-<link rel="modulepreload" href="js/gemini.js?v=40">
-<link rel="modulepreload" href="js/historial.js?v=40">
-<link rel="modulepreload" href="js/iconos.js?v=40">
-<link rel="modulepreload" href="js/listas.js?v=40">
-<link rel="modulepreload" href="js/menu.js?v=40">
-<link rel="modulepreload" href="js/precios.js?v=40">
-<link rel="modulepreload" href="js/recetas.js?v=40">
-<link rel="modulepreload" href="js/recordatorios.js?v=40">
-<link rel="modulepreload" href="js/reposicion.js?v=40">
-<link rel="modulepreload" href="js/ruta.js?v=40">
-<link rel="modulepreload" href="js/secciones.js?v=40">
-<link rel="modulepreload" href="js/unidades.js?v=40">
-<link rel="modulepreload" href="js/stats.js?v=40">
-<link rel="modulepreload" href="js/tema.js?v=40">
-<link rel="modulepreload" href="js/tiendas.js?v=40">
-<link rel="modulepreload" href="js/ui/admin.js?v=40">
-<link rel="modulepreload" href="js/ui/cesta.js?v=40">
-<link rel="modulepreload" href="js/ui/cantidad.js?v=40">
-<link rel="modulepreload" href="js/ui/bienvenida.js?v=40">
-<link rel="modulepreload" href="js/ui/comprador.js?v=40">
-<link rel="modulepreload" href="js/ui/dieta.js?v=40">
-<link rel="modulepreload" href="js/ui/despensa.js?v=40">
-<link rel="modulepreload" href="js/ui/escaner.js?v=40">
-<link rel="modulepreload" href="js/ui/ficha.js?v=40">
-<link rel="modulepreload" href="js/ui/gastos.js?v=40">
-<link rel="modulepreload" href="js/ui/historial.js?v=40">
-<link rel="modulepreload" href="js/ui/grid.js?v=40">
-<link rel="modulepreload" href="js/ui/importar.js?v=40">
-<link rel="modulepreload" href="js/ui/listas.js?v=40">
-<link rel="modulepreload" href="js/ui/productos.js?v=40">
-<link rel="modulepreload" href="js/ui/acaba.js?v=40">
-<link rel="modulepreload" href="js/ui/hoy.js?v=40">
-<link rel="modulepreload" href="js/ui/menu.js?v=40">
-<link rel="modulepreload" href="js/ui/receta.js?v=40">
-<link rel="modulepreload" href="js/ui/receta-comun.js?v=40">
-<link rel="modulepreload" href="js/ui/precios-panel.js?v=40">
-<link rel="modulepreload" href="js/ui/recordatorios.js?v=40">
-<link rel="modulepreload" href="js/ui/resumen.js?v=40">
-<link rel="modulepreload" href="js/ui/ruta.js?v=40">
-<link rel="modulepreload" href="js/ui/revision.js?v=40">
-<link rel="modulepreload" href="js/ui/stats.js?v=40">
-<link rel="modulepreload" href="js/ui/ticket.js?v=40">
-<link rel="modulepreload" href="js/ui/tienda.js?v=40">
-<link rel="modulepreload" href="js/ui/tiendas.js?v=40">
-<link rel="modulepreload" href="js/url.js?v=40">
-<link rel="modulepreload" href="js/util.js?v=40">
-<link rel="modulepreload" href="datos/catalogo.js?v=40">
-<link rel="modulepreload" href="datos/categorias.js?v=40">
-<link rel="modulepreload" href="datos/fotos-recetas.js?v=40">
-<link rel="modulepreload" href="datos/iconos.js?v=40">
-<link rel="modulepreload" href="datos/recetas-dieta.js?v=40">
-<link rel="modulepreload" href="datos/recetas-noviembre.js?v=40">
-<link rel="modulepreload" href="datos/secciones.js?v=40">
-<link rel="modulepreload" href="datos/tiendas.js?v=40">
+<link rel="modulepreload" href="js/alias.js?v=41">
+<link rel="modulepreload" href="js/app.js?v=41">
+<link rel="modulepreload" href="js/almacen.js?v=41">
+<link rel="modulepreload" href="js/catalogo-edit.js?v=41">
+<link rel="modulepreload" href="js/cantidad.js?v=41">
+<link rel="modulepreload" href="js/busqueda.js?v=41">
+<link rel="modulepreload" href="js/basicos.js?v=41">
+<link rel="modulepreload" href="js/hogar.js?v=41">
+<link rel="modulepreload" href="js/cocina.js?v=41">
+<link rel="modulepreload" href="js/color.js?v=41">
+<link rel="modulepreload" href="js/compra.js?v=41">
+<link rel="modulepreload" href="js/datos-io.js?v=41">
+<link rel="modulepreload" href="js/escaner.js?v=41">
+<link rel="modulepreload" href="js/lector-movil.js?v=41">
+<link rel="modulepreload" href="js/ticket-texto.js?v=41">
+<link rel="modulepreload" href="js/despensa.js?v=41">
+<link rel="modulepreload" href="js/estado.js?v=41">
+<link rel="modulepreload" href="js/fusion.js?v=41">
+<link rel="modulepreload" href="js/gastos.js?v=41">
+<link rel="modulepreload" href="js/gemini.js?v=41">
+<link rel="modulepreload" href="js/historial.js?v=41">
+<link rel="modulepreload" href="js/iconos.js?v=41">
+<link rel="modulepreload" href="js/listas.js?v=41">
+<link rel="modulepreload" href="js/menu.js?v=41">
+<link rel="modulepreload" href="js/precios.js?v=41">
+<link rel="modulepreload" href="js/recetas.js?v=41">
+<link rel="modulepreload" href="js/recordatorios.js?v=41">
+<link rel="modulepreload" href="js/reposicion.js?v=41">
+<link rel="modulepreload" href="js/ruta.js?v=41">
+<link rel="modulepreload" href="js/secciones.js?v=41">
+<link rel="modulepreload" href="js/unidades.js?v=41">
+<link rel="modulepreload" href="js/stats.js?v=41">
+<link rel="modulepreload" href="js/tema.js?v=41">
+<link rel="modulepreload" href="js/tiendas.js?v=41">
+<link rel="modulepreload" href="js/ui/admin.js?v=41">
+<link rel="modulepreload" href="js/ui/cesta.js?v=41">
+<link rel="modulepreload" href="js/ui/cantidad.js?v=41">
+<link rel="modulepreload" href="js/ui/bienvenida.js?v=41">
+<link rel="modulepreload" href="js/ui/comprador.js?v=41">
+<link rel="modulepreload" href="js/ui/dieta.js?v=41">
+<link rel="modulepreload" href="js/ui/despensa.js?v=41">
+<link rel="modulepreload" href="js/ui/escaner.js?v=41">
+<link rel="modulepreload" href="js/ui/ficha.js?v=41">
+<link rel="modulepreload" href="js/ui/gastos.js?v=41">
+<link rel="modulepreload" href="js/ui/historial.js?v=41">
+<link rel="modulepreload" href="js/ui/grid.js?v=41">
+<link rel="modulepreload" href="js/ui/importar.js?v=41">
+<link rel="modulepreload" href="js/ui/listas.js?v=41">
+<link rel="modulepreload" href="js/ui/productos.js?v=41">
+<link rel="modulepreload" href="js/ui/acaba.js?v=41">
+<link rel="modulepreload" href="js/ui/hoy.js?v=41">
+<link rel="modulepreload" href="js/ui/menu.js?v=41">
+<link rel="modulepreload" href="js/ui/receta.js?v=41">
+<link rel="modulepreload" href="js/ui/receta-comun.js?v=41">
+<link rel="modulepreload" href="js/ui/precios-panel.js?v=41">
+<link rel="modulepreload" href="js/ui/recordatorios.js?v=41">
+<link rel="modulepreload" href="js/ui/resumen.js?v=41">
+<link rel="modulepreload" href="js/ui/ruta.js?v=41">
+<link rel="modulepreload" href="js/ui/revision.js?v=41">
+<link rel="modulepreload" href="js/ui/stats.js?v=41">
+<link rel="modulepreload" href="js/ui/ticket.js?v=41">
+<link rel="modulepreload" href="js/ui/tienda.js?v=41">
+<link rel="modulepreload" href="js/ui/tiendas.js?v=41">
+<link rel="modulepreload" href="js/url.js?v=41">
+<link rel="modulepreload" href="js/util.js?v=41">
+<link rel="modulepreload" href="datos/catalogo.js?v=41">
+<link rel="modulepreload" href="datos/categorias.js?v=41">
+<link rel="modulepreload" href="datos/fotos-recetas.js?v=41">
+<link rel="modulepreload" href="datos/iconos.js?v=41">
+<link rel="modulepreload" href="datos/recetas-dieta.js?v=41">
+<link rel="modulepreload" href="datos/recetas-noviembre.js?v=41">
+<link rel="modulepreload" href="datos/secciones.js?v=41">
+<link rel="modulepreload" href="datos/tiendas.js?v=41">
 
 <!-- ============================================================
      RED DE SEGURIDAD
@@ -387,6 +395,6 @@
 })();
 </script>
 
-<script type="module" src="js/app.js?v=40"></script>
+<script type="module" src="js/app.js?v=41"></script>
 </body>
 </html>

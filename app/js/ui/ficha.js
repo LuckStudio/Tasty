@@ -3,30 +3,30 @@
    Precios por supermercado, comparativa y preferencia
    ============================================================ */
 
-import { POR_ID, cantidad, sumar, alternar } from '../estado.js?v=40';
+import { POR_ID, cantidad, sumar, alternar } from '../estado.js?v=41';
 import { preciosDe, guardarPrecio, borrarPrecio, preferencias,
          alternarPreferencia, moverPreferencia, calcularBase, aNumero,
          formatoBase, FORMATOS, NOMBRE_BASE, DIAS_VIEJO,
          equivalentes, enlazarEquivalente, desenlazarEquivalente,
-         masBaratoQue, marcaDe, fijarMarca } from '../precios.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { CAT_POR_ID } from '../../datos/categorias.js?v=40';
-import { PRODUCTOS } from '../estado.js?v=40';
-import { historialHTML } from './stats.js?v=40';
+         masBaratoQue, marcaDe, fijarMarca } from '../precios.js?v=41';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=41';
+import { CAT_POR_ID } from '../../datos/categorias.js?v=41';
+import { PRODUCTOS } from '../estado.js?v=41';
+import { historialHTML } from './stats.js?v=41';
 import { periodicidad, fijarPeriodicidad, textoOrigen, ultimaCompra,
-         diasDesde } from '../reposicion.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { datos } from '../almacen.js?v=40';
-import { editarProducto } from '../catalogo-edit.js?v=40';
-import { SECCIONES, seccionDe, SECCION_POR_ID } from '../secciones.js?v=40';
-import { textosDe as textosDeTicket } from '../alias.js?v=40';
-import { recetas as todasLasRecetas } from '../recetas.js?v=40';
-import { serie, tendencia } from '../historial.js?v=40';
-import { fusionarProductos } from '../fusion.js?v=40';
-import { stockDe, textoStock } from '../despensa.js?v=40';
-import { esBasico, fijarBasico } from '../basicos.js?v=40';
-import { editarStock } from './despensa.js?v=40';
-import { euros, esc, normalizar, $, tap } from '../util.js?v=40';
+         diasDesde } from '../reposicion.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { datos } from '../almacen.js?v=41';
+import { editarProducto } from '../catalogo-edit.js?v=41';
+import { SECCIONES, seccionDe, SECCION_POR_ID } from '../secciones.js?v=41';
+import { textosDe as textosDeTicket } from '../alias.js?v=41';
+import { recetas as todasLasRecetas } from '../recetas.js?v=41';
+import { serie, tendencia } from '../historial.js?v=41';
+import { fusionarProductos } from '../fusion.js?v=41';
+import { stockDe, textoStock } from '../despensa.js?v=41';
+import { esBasico, fijarBasico } from '../basicos.js?v=41';
+import { editarStock } from './despensa.js?v=41';
+import { euros, esc, normalizar, $, tap } from '../util.js?v=41';
 
 let fondo, cuerpo, idActual = null, formAbierto = false, tiendaForm = null;
 let fusionando = false, qFusion = '';
@@ -243,13 +243,13 @@ function filaPrecio(f, unidadBase, prefs) {
   return `
     <div class="fi-fila" data-viejo="${f.viejo}">
       <div class="fi-fila-cab">
-        <button class="fi-tienda" data-pref="${f.tienda}"
+        <button class="fi-tienda" data-pref="${esc(f.tienda)}"
                 style="--marca:${t?.color || 'var(--muted)'}"
                 aria-pressed="${puesto >= 0}"
-                aria-label="Preferencia de ${t?.nombre}">
+                aria-label="Preferencia de ${esc(t?.nombre)}">
           ${puesto === 0 ? '<i aria-hidden="true">★</i>'
             : puesto > 0 ? `<i class="fi-puesto" aria-hidden="true">${puesto + 1}</i>` : ''}
-          ${t?.nombre || f.tienda}
+          ${esc(t?.nombre || f.tienda)}
         </button>
         ${f.masBarato ? '<span class="fi-tag">Más barato</span>' : ''}
         ${f.diferencia ? `<span class="fi-dif">+${f.diferencia}%</span>` : ''}
@@ -259,7 +259,7 @@ function filaPrecio(f, unidadBase, prefs) {
         <span>${formato}</span>
       </div>
       ${f.viejo ? `<p class="fi-viejo">Dato de hace más de ${DIAS_VIEJO} días</p>` : ''}
-      ${f.local ? `<button class="fi-borrar" data-borrar="${f.tienda}">Borrar</button>` : ''}
+      ${f.local ? `<button class="fi-borrar" data-borrar="${esc(f.tienda)}">Borrar</button>` : ''}
     </div>`;
 }
 
@@ -279,7 +279,7 @@ function pintar() {
     <div class="fi-cab">
       <span class="fi-icono">${iconoHTML(p)}</span>
       <div class="fi-titulo">
-        <h2>${p.n}</h2>
+        <h2>${esc(p.n)}</h2>
         <p>${cat} · se compara por ${NOMBRE_BASE[p.u]}</p>
       </div>
       <button class="barra-btn" id="fi-cerrar" aria-label="Cerrar">
@@ -320,13 +320,13 @@ function pintar() {
           ${prefs.map((t, i) => `
             <li style="--marca:${TIENDA_POR_ID[t]?.color || 'var(--muted)'}">
               <b>${i === 0 ? '★' : i + 1}</b>
-              <span>${TIENDA_POR_ID[t]?.nombre || t}
+              <span>${esc(TIENDA_POR_ID[t]?.nombre || t)}
                 <em>${i === 0 ? 'Primera opción' : 'Plan B'}</em></span>
               <button data-subir="${t}" ${i === 0 ? 'disabled' : ''}
-                      aria-label="Subir ${TIENDA_POR_ID[t]?.nombre}">↑</button>
+                      aria-label="Subir ${esc(TIENDA_POR_ID[t]?.nombre)}">↑</button>
               <button data-bajar="${t}" ${i === prefs.length - 1 ? 'disabled' : ''}
-                      aria-label="Bajar ${TIENDA_POR_ID[t]?.nombre}">↓</button>
-              <button data-pref="${t}" aria-label="Quitar ${TIENDA_POR_ID[t]?.nombre}">×</button>
+                      aria-label="Bajar ${esc(TIENDA_POR_ID[t]?.nombre)}">↓</button>
+              <button data-pref="${t}" aria-label="Quitar ${esc(TIENDA_POR_ID[t]?.nombre)}">×</button>
             </li>`).join('')}
         </ol>
         <p class="ga-nota">La primera manda para agrupar la lista y estimar
@@ -335,7 +335,7 @@ function pintar() {
 
       <div class="cmp-tiendas" style="margin-top:0.8rem">
         ${tiendasActivas().filter(t => !prefs.includes(t.id)).map(t => `
-          <button data-pref="${t.id}" style="--marca:${t.color}">+ ${t.nombre}</button>`).join('')}
+          <button data-pref="${esc(t.id)}" style="--marca:${esc(t.color)}">+ ${esc(t.nombre)}</button>`).join('')}
       </div>
     </div>
 
@@ -357,7 +357,7 @@ function resultadosFusion() {
   if (!q) return '<p class="ga-nota">Escribe el nombre del producto que se queda.</p>';
   const lista = PRODUCTOS.filter(x => x.id !== idActual && normalizar(x.n).includes(q)).slice(0, 8);
   return lista.length
-    ? lista.map(x => `<button class="fi-fus-op" data-fusion-con="${x.id}">
+    ? lista.map(x => `<button class="fi-fus-op" data-fusion-con="${esc(x.id)}">
         <span class="rv-ico">${iconoHTML(x)}</span><b>${esc(x.n)}</b></button>`).join('')
     : '<p class="ga-nota">No hay ningún producto con ese nombre.</p>';
 }
@@ -418,7 +418,7 @@ function bloqueFicha(p) {
       <label class="fi-dato"><span>Sección del supermercado</span>
         <select id="fi-seccion" class="ga-fecha">
           <option value="">Según su categoría (${esc(SECCION_POR_ID[seccionDe({ c: p.c })]?.nombre || '—')})</option>
-          ${SECCIONES.map(s => `<option value="${s.id}" ${propia && p.s === s.id ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}
+          ${SECCIONES.map(s => `<option value="${esc(s.id)}" ${propia && p.s === s.id ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}
         </select></label>
 
       ${p.u === 'kg' ? `
@@ -473,7 +473,7 @@ function bloqueMarca(id) {
           <label class="fi-dato">
             <span class="sr">Qué marca</span>
             <input id="fi-marca-txt" type="text"
-                   value="${(m?.texto || '').replace(/"/g, '&quot;')}"
+                   value="${esc(m?.texto)}"
                    placeholder="Solo marca X" autocomplete="off">
           </label>
           <button class="fi-anadir" id="fi-marca-guardar"
@@ -501,18 +501,18 @@ function bloqueEquivalentes(id) {
 
       ${barato ? `
         <div class="fi-alternativa">
-          <b>${barato.producto.n} sale un ${barato.ahorro}% más barato</b>
+          <b>${esc(barato.producto.n)} sale un ${barato.ahorro}% más barato</b>
           <span>${formatoBase(barato.precio.base, barato.producto.u)}
-            en ${TIENDA_POR_ID[barato.precio.tienda]?.nombre || barato.precio.tienda}
+            en ${esc(TIENDA_POR_ID[barato.precio.tienda]?.nombre || barato.precio.tienda)}
             ${barato.enlazado ? '' : ' · misma categoría'}</span>
-          <button data-ir-eq="${barato.producto.id}">Ver ficha</button>
+          <button data-ir-eq="${esc(barato.producto.id)}">Ver ficha</button>
         </div>` : ''}
 
       ${eq.length ? `
         <div class="fi-eq-lista">
           ${eq.map(x => `
             <div class="fi-eq-item">
-              <button data-ir-eq="${x}">${POR_ID[x]?.n}</button>
+              <button data-ir-eq="${x}">${esc(POR_ID[x]?.n)}</button>
               <button data-quitar-eq="${x}" aria-label="Desenlazar">×</button>
             </div>`).join('')}
         </div>`
@@ -600,8 +600,8 @@ function formularioHTML(p, sugeridas) {
       <p class="fi-label">Supermercado</p>
       <div class="cmp-tiendas">
         ${orden.map(t => `
-          <button data-form-tienda="${t.id}" style="--marca:${t.color}"
-                  aria-pressed="${tiendaForm === t.id}">${t.nombre}</button>`).join('')}
+          <button data-form-tienda="${esc(t.id)}" style="--marca:${esc(t.color)}"
+                  aria-pressed="${tiendaForm === t.id}">${esc(t.nombre)}</button>`).join('')}
       </div>
 
       <p class="fi-label">Lo que pagas en caja</p>
@@ -621,7 +621,7 @@ function formularioHTML(p, sugeridas) {
         <label class="fi-campo fi-campo-select">
           <span class="sr">Unidad</span>
           <select id="fi-unidad">
-            ${unidades.map(u => `<option value="${u.id}">${u.nombre}</option>`).join('')}
+            ${unidades.map(u => `<option value="${esc(u.id)}">${esc(u.nombre)}</option>`).join('')}
           </select>
         </label>
       </div>

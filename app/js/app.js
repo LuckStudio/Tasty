@@ -10,74 +10,76 @@
    compra a medias guardada. Se sale al cerrar el ticket.
    ============================================================ */
 
-import { estado, suscribir, totalArticulos, cargarLista, vaciar,
-         fijarVista, seleccionados } from './estado.js?v=40';
+import { estado, suscribir, necesidadDe, reconstruirCatalogo, totalArticulos, cargarLista, vaciar,
+         fijarVista, seleccionados } from './estado.js?v=41';
 import { compraActual, crearCompra, descartarCompra,
-         suscribirCompra, fijarTienda as fijarTiendaCompra } from './compra.js?v=40';
+         suscribirCompra, fijarTienda as fijarTiendaCompra } from './compra.js?v=41';
 import { suscribirPrecios, cuantosPreciosHay, aprenderDeTicket }
-  from './precios.js?v=40';
-import { CATALOGO_VERSION } from '../datos/catalogo.js?v=40';
-import { leerHash, enlace, codificar } from './url.js?v=40';
-import { vigilarIconos } from './iconos.js?v=40';
-import { iniciarTema, fijarTema, temaActual, TEMAS, fijarAcentoTienda } from './tema.js?v=40';
-import { iniciarGrid, pintarGrid, fijarBusqueda } from './ui/grid.js?v=40';
-import { iniciarResumen, pintarResumen } from './ui/resumen.js?v=40';
+  from './precios.js?v=41';
+import { CATALOGO_VERSION } from '../datos/catalogo.js?v=41';
+import { leerHash, enlace, codificar } from './url.js?v=41';
+import { vigilarIconos } from './iconos.js?v=41';
+import { iniciarTema, fijarTema, temaActual, TEMAS, fijarAcentoTienda } from './tema.js?v=41';
+import { iniciarGrid, pintarGrid, fijarBusqueda } from './ui/grid.js?v=41';
+import { iniciarResumen, pintarResumen } from './ui/resumen.js?v=41';
 import { iniciarComprador, pintarComprador, pintarTicket,
-         fijarTicketVisible } from './ui/comprador.js?v=40';
-import { iniciarFicha, cerrarFicha } from './ui/ficha.js?v=40';
-import { iniciarGastos, pintarGastos, reiniciarGastos } from './ui/gastos.js?v=40';
-import { iniciarAdmin, pintarAdmin, reiniciarAdmin } from './ui/admin.js?v=40';
+         fijarTicketVisible } from './ui/comprador.js?v=41';
+import { iniciarFicha, cerrarFicha } from './ui/ficha.js?v=41';
+import { iniciarGastos, pintarGastos, reiniciarGastos } from './ui/gastos.js?v=41';
+import { iniciarAdmin, pintarAdmin, reiniciarAdmin } from './ui/admin.js?v=41';
 import { iniciarPanelPrecios, pintarPanel, reiniciarPanelPrecios }
-  from './ui/precios-panel.js?v=40';
+  from './ui/precios-panel.js?v=41';
 import { iniciarVistaTiendas, pintarTiendas, reiniciarTiendas }
-  from './ui/tiendas.js?v=40';
-import { suscribirTiendas, TIENDAS, TIENDA_POR_ID } from './tiendas.js?v=40';
-import { abrirEdicionTicket } from './ui/gastos.js?v=40';
+  from './ui/tiendas.js?v=41';
+import { suscribirTiendas, reconstruirTiendas, TIENDAS, TIENDA_POR_ID } from './tiendas.js?v=41';
+import { guardarYa, noSeGuarda, rescates, borrarRescates } from './almacen.js?v=41';
+import { cantidadLegible } from './unidades.js?v=41';
+import { abrirEdicionTicket } from './ui/gastos.js?v=41';
 import { iniciarImportar, pintarImportar, reiniciarImportar }
-  from './ui/importar.js?v=40';
+  from './ui/importar.js?v=41';
 import { iniciarRecordatorios, pintarRecordatorios, reiniciarRecordatorios }
-  from './ui/recordatorios.js?v=40';
+  from './ui/recordatorios.js?v=41';
 import { programar, avisosPerdidos, recordatorios, estadoPermiso }
-  from './recordatorios.js?v=40';
+  from './recordatorios.js?v=41';
 import { suscribirReposicion, limpiarUrgenciasHuerfanas, sugerencias }
-  from './reposicion.js?v=40';
+  from './reposicion.js?v=41';
 import { iniciarVistaListas, pintarListas, reiniciarListas }
-  from './ui/listas.js?v=40';
+  from './ui/listas.js?v=41';
 import { listaActiva, listas, cambiarA, otrasConCosas, suscribirListas }
-  from './listas.js?v=40';
-import { iniciarCesta, pintarCesta, reiniciarCesta } from './ui/cesta.js?v=40';
-import { iniciarDieta, pintarDieta, reiniciarDieta, abrirEnDieta } from './ui/dieta.js?v=40';
-import { suscribirRecetas, resumenDieta, cargarPaquetesIncluidos } from './recetas.js?v=40';
-import { RECETAS_NOVIEMBRE } from '../datos/recetas-noviembre.js?v=40';
+  from './listas.js?v=41';
+import { iniciarCesta, pintarCesta, reiniciarCesta } from './ui/cesta.js?v=41';
+import { iniciarDieta, pintarDieta, reiniciarDieta, abrirEnDieta } from './ui/dieta.js?v=41';
+import { suscribirRecetas, resumenDieta, cargarPaquetesIncluidos } from './recetas.js?v=41';
+import { RECETAS_NOVIEMBRE } from '../datos/recetas-noviembre.js?v=41';
 import { copiaTexto, csvTickets, csvPrecios, descargar, nombreArchivo,
          validarCopia, fusionar, limpiarTodo, cuantoHay, suscribirDatos,
          borrarHistorialTickets }
-  from './datos-io.js?v=40';
-import { suscribirCatalogo, estadoCatalogo } from './catalogo-edit.js?v=40';
+  from './datos-io.js?v=41';
+import { suscribirCatalogo, estadoCatalogo } from './catalogo-edit.js?v=41';
 import { suscribirGastos, ticketPorId, resumenGasto,
-         pendientesSugeridos } from './gastos.js?v=40';
-import { iniciarAjustesGemini, pintarBloqueGemini } from './ui/escaner.js?v=40';
-import { abrirHistorial, iniciarHistorial, pintarHistorial } from './ui/historial.js?v=40';
-import { iniciarProductos, pintarProductos } from './ui/productos.js?v=40';
-import { iniciarBienvenida, mostrarBienvenidaSiToca } from './ui/bienvenida.js?v=40';
-import { iniciarDespensa, pintarDespensa, reiniciarDespensa } from './ui/despensa.js?v=40';
-import { personas, fijarPersonas, copiaHecha, ultimaCopia } from './hogar.js?v=40';
-import { textoHace as textoHaceCocina } from './cocina.js?v=40';
-import { iniciarHoy, pintarHoy, reiniciarHoy } from './ui/hoy.js?v=40';
-import { iniciarMenu, pintarMenu, reiniciarMenu, fechaDelMenu } from './ui/menu.js?v=40';
-import { abrirReceta, iniciarReceta, pintarReceta } from './ui/receta.js?v=40';
-import { iniciarAcaba, mostrarAcaba } from './ui/acaba.js?v=40';
-import { vigilarFotosDeReceta } from './ui/receta-comun.js?v=40';
-import { suscribirDespensa } from './despensa.js?v=40';
-import { suscribirMenu } from './menu.js?v=40';
-import { abrirRuta, iniciarRuta, pintarRuta } from './ui/ruta.js?v=40';
-import { iniciarTienda, pintarTienda, prepararTienda, tiendaElegida } from './ui/tienda.js?v=40';
-import { $, euros, tap } from './util.js?v=40';
+         pendientesSugeridos } from './gastos.js?v=41';
+import { iniciarAjustesGemini, pintarBloqueGemini } from './ui/escaner.js?v=41';
+import { abrirHistorial, iniciarHistorial, pintarHistorial } from './ui/historial.js?v=41';
+import { iniciarProductos, pintarProductos } from './ui/productos.js?v=41';
+import { iniciarBienvenida, mostrarBienvenidaSiToca } from './ui/bienvenida.js?v=41';
+import { iniciarDespensa, pintarDespensa, reiniciarDespensa } from './ui/despensa.js?v=41';
+import { anotarPrimerUso, personas, fijarPersonas, copiaHecha, ultimaCopia } from './hogar.js?v=41';
+import { textoHace as textoHaceCocina } from './cocina.js?v=41';
+import { iniciarHoy, pintarHoy, reiniciarHoy } from './ui/hoy.js?v=41';
+import { iniciarMenu, pintarMenu, reiniciarMenu, fechaDelMenu } from './ui/menu.js?v=41';
+import { abrirReceta, iniciarReceta, pintarReceta } from './ui/receta.js?v=41';
+import { iniciarAcaba, mostrarAcaba } from './ui/acaba.js?v=41';
+import { vigilarFotosDeReceta } from './ui/receta-comun.js?v=41';
+import { suscribirDespensa } from './despensa.js?v=41';
+import { suscribirMenu } from './menu.js?v=41';
+import { abrirRuta, iniciarRuta, pintarRuta } from './ui/ruta.js?v=41';
+import { iniciarTienda, pintarTienda, prepararTienda, tiendaElegida } from './ui/tienda.js?v=41';
+import { $, euros, tap, esc } from './util.js?v=41';
 
 /* Sello de versión. Lo cambia versionar.py junto con las rutas,
    así que ver aquí un número viejo significa que el navegador está
    usando archivos antiguos. */
-export const VERSION_APP = '40';
+export const VERSION_APP = '41';
 
 let vistaActual = 'hoy';
 let modo = 'editor';
@@ -95,8 +97,32 @@ function aplicarTemaTienda() {
 
 /* Las subpantallas se ven bajo la pestaña de la que cuelgan */
 const PESTANA_DE = { receta: 'menu', dieta: 'menu', despensa: 'hoy' };
-/* Dónde tiene sentido el botón flotante «Se acaba» */
+/* Dónde tiene sentido el botón «Se acaba» de la barra */
 const CON_FAB = new Set(['hoy', 'menu', 'receta', 'grid', 'resumen', 'dieta']);
+
+function repintar(vista) {
+  if (vista === 'hoy')       pintarHoy();
+  if (vista === 'menu')      pintarMenu();
+  if (vista === 'receta')    pintarReceta();
+  if (vista === 'resumen')   pintarResumen();
+  if (vista === 'gastos')    pintarGastos();
+  if (vista === 'ajustes')   pintarAjustes();
+  if (vista === 'admin')     pintarAdmin();
+  if (vista === 'precios')   pintarPanel();
+  if (vista === 'tiendas')   pintarTiendas();
+  if (vista === 'importar')  pintarImportar();
+  if (vista === 'recordatorios') pintarRecordatorios();
+  if (vista === 'listas')        pintarListas();
+  if (vista === 'cesta')         pintarCesta();
+  if (vista === 'historial')     pintarHistorial();
+  if (vista === 'productos')     pintarProductos();
+  if (vista === 'despensa')      pintarDespensa();
+  if (vista === 'ruta')          pintarRuta();
+  if (vista === 'tienda')        pintarTienda();
+  if (vista === 'dieta')         pintarDieta();
+  if (vista === 'comprador') pintarComprador();
+  if (vista === 'ticket')    pintarTicket($('#v-ticket'));
+}
 
 function ir(vista) {
   vistaActual = vista;
@@ -117,7 +143,7 @@ function ir(vista) {
 
   const titulos = {
     hoy: 'Hoy', menu: 'Menú', receta: 'Receta',
-    grid: 'Tasty', resumen: 'Resumen', gastos: 'Gastos',
+    grid: 'Productos', resumen: 'Mi lista', gastos: 'Gastos',
     ajustes: 'Ajustes', admin: 'Catálogo', precios: 'Precios',
     tiendas: 'Supermercados', importar: 'Importar',
     recordatorios: 'Recordatorios', listas: 'Listas',
@@ -129,28 +155,8 @@ function ir(vista) {
   const nodo = document.querySelector(`.vista[data-vista="${vista}"]`);
   if (nodo) nodo.scrollTop = 0;
 
-  if (vista === 'hoy')       pintarHoy();
-  if (vista === 'menu')      pintarMenu();
-  if (vista === 'receta')    pintarReceta();
+  repintar(vista);
   mostrarAcaba(CON_FAB.has(vista));
-  if (vista === 'resumen')   pintarResumen();
-  if (vista === 'gastos')    pintarGastos();
-  if (vista === 'ajustes')   pintarAjustes();
-  if (vista === 'admin')     pintarAdmin();
-  if (vista === 'precios')   pintarPanel();
-  if (vista === 'tiendas')   pintarTiendas();
-  if (vista === 'importar')  pintarImportar();
-  if (vista === 'recordatorios') pintarRecordatorios();
-  if (vista === 'listas')        pintarListas();
-  if (vista === 'cesta')         pintarCesta();
-  if (vista === 'historial')     pintarHistorial();
-  if (vista === 'productos')     pintarProductos();
-  if (vista === 'despensa')      pintarDespensa();
-  if (vista === 'ruta')          pintarRuta();
-  if (vista === 'tienda')        pintarTienda();
-  if (vista === 'dieta')         pintarDieta();
-  if (vista === 'comprador') pintarComprador();
-  if (vista === 'ticket')    pintarTicket($('#v-ticket'));
 
   /* Salir cancela cualquier borrador a medias */
   if (vista !== 'despensa') reiniciarDespensa();
@@ -169,7 +175,7 @@ function ir(vista) {
 
 document.addEventListener('ir', e => ir(e.detail));
 
-/* En el grid y el resumen la barra enseña qué lista es y deja
+/* En Productos y Mi lista la barra enseña qué lista es y deja
    saltar a otra; en el resto, el título de la pantalla */
 function pintarBarra(vista, titulo) {
   const nodo = $('#titulo-barra');
@@ -187,8 +193,8 @@ function pintarBarra(vista, titulo) {
   nodo.innerHTML = `
     <button class="barra-lista" id="barra-listas"
             aria-label="Cambiar de lista">
-      <i aria-hidden="true">${l.emoji}</i>
-      <span>${l.nombre}</span>
+      <i aria-hidden="true">${esc(l.emoji)}</i>
+      <span>${esc(l.nombre)}</span>
       ${varias ? '<b aria-hidden="true">▾</b>' : ''}
     </button>`;
 }
@@ -201,7 +207,8 @@ function aviso(texto) {
   nodo.textContent = texto;
   nodo.hidden = false;
   clearTimeout(avisoTimer);
-  avisoTimer = setTimeout(() => { nodo.hidden = true; }, 2400);
+  /* Los largos se quedan más rato: da tiempo a leerlos */
+  avisoTimer = setTimeout(() => { nodo.hidden = true; }, Math.min(7000, Math.max(2400, String(texto).length * 65)));
 }
 document.addEventListener('aviso', e => aviso(e.detail));
 
@@ -213,7 +220,7 @@ function avisoConAccion({ texto, accion, alHacer }) {
   const nodo = $('#aviso-accion');
   accionPendiente = alHacer;
   nodo.innerHTML = `
-    <span>${texto}</span>
+    <span>${esc(texto)}</span>
     <button data-hacer>${accion}</button>
     <button class="aviso-x" data-cerrar aria-label="Cerrar">×</button>`;
   nodo.hidden = false;
@@ -243,15 +250,17 @@ document.addEventListener('abrir-aviso-accion', e => avisoConAccion(e.detail));
 function abrirHoja(titulo, opciones) {
   $('#hoja-titulo').textContent = titulo;
   $('#hoja-cuerpo').innerHTML = opciones.map((o, i) => `
-    <button class="hoja-opcion ${o.peligro ? 'peligro' : ''}" data-op="${i}">
-      <span>${o.texto}${o.nota ? `<small>${o.nota}</small>` : ''}</span>
+    <button class="hoja-opcion ${o.peligro ? 'peligro' : ''} ${o.principal ? 'principal' : ''}" ${o.marcada === undefined ? '' : `aria-pressed="${!!o.marcada}"`} data-op="${i}">
+      <span>${esc(o.texto)}${o.nota ? `<small>${esc(o.nota)}</small>` : ''}</span>
     </button>`).join('');
 
   $('#hoja-cuerpo').onclick = e => {
     const btn = e.target.closest('[data-op]');
     if (!btn) return;
-    cerrarHoja();
-    opciones[Number(btn.dataset.op)].accion?.();
+    /* `sigue`: la hoja se queda abierta (se va marcando de una en una) */
+    const o = opciones[Number(btn.dataset.op)];
+    if (!o.sigue) cerrarHoja();
+    o.accion?.();
   };
   $('#hoja-fondo').hidden = false;
 }
@@ -266,6 +275,60 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('abrir-hoja', e =>
   abrirHoja(e.detail.titulo, e.detail.opciones));
+
+/* ------------------------------------------------------------
+   LOS DATOS, A SALVO
+
+   Una franja fija arriba, que no se va sola, cuando algo de lo que
+   haces no se está guardando o cuando hubo que apartar datos dañados.
+   ------------------------------------------------------------ */
+function pintarAlerta() {
+  const nodo = $('#alerta-datos');
+  const apartado = rescates();
+  if (noSeGuarda()) {
+    nodo.innerHTML = `
+      <div><b>No se está guardando nada</b>
+        <small>El navegador no deja escribir, casi siempre por falta de espacio. Haz una copia antes de cerrar la app y libera sitio en el móvil.</small></div>
+      <button data-alerta="copia">Hacer copia</button>
+      <button data-alerta="reintentar">Probar otra vez</button>`;
+  } else if (apartado.length) {
+    nodo.innerHTML = `
+      <div><b>Tus datos guardados estaban dañados</b>
+        <small>No se han borrado: están apartados. Descárgalos por si se pueden recuperar.</small></div>
+      <button data-alerta="descargar">Descargar</button>
+      <button data-alerta="descartar">Descartar</button>`;
+  } else { nodo.hidden = true; nodo.innerHTML = ''; return; }
+  nodo.hidden = false;
+}
+
+$('#alerta-datos').addEventListener('click', e => {
+  const que = e.target.closest('[data-alerta]')?.dataset.alerta;
+  if (que === 'copia') exportarTodo();
+  if (que === 'reintentar') { aviso(guardarYa() ? 'Guardado: ya funciona' : 'Sigue sin poder guardarse'); pintarAlerta(); }
+  if (que === 'descargar') {
+    rescates().forEach((r, i) => descargar(nombreArchivo('txt').replace('.txt', `-apartado-${i + 1}.txt`), r.texto, 'text/plain'));
+    aviso('Descargado. Guárdalo antes de descartarlo');
+  }
+  if (que === 'descartar') {
+    abrirHoja('¿Descartar los datos dañados?', [
+      { texto: 'Descartarlos', nota: 'No hay vuelta atrás. Descárgalos antes si te importan', peligro: true,
+        accion: () => { borrarRescates(); pintarAlerta(); } },
+      { texto: 'Cancelar' }
+    ]);
+  }
+});
+document.addEventListener('almacen-estado', pintarAlerta);
+
+/* Otra ventana ha guardado cambios: se ven aquí sin recargar */
+document.addEventListener('almacen-externo', () => {
+  reconstruirTiendas();
+  reconstruirCatalogo();
+  refrescar();
+  if (document.querySelector('.vista:not([hidden])')?.contains(document.activeElement)
+      && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;   // no se borra lo que se está escribiendo
+  if (vistaActual === 'comprador' && !compraActual()) { salirComprador(); return; }
+  repintar(vistaActual);
+});
 
 /* ---------- portapapeles ---------- */
 
@@ -293,9 +356,16 @@ document.addEventListener('descargar-archivo', e => {
 
 /* ---------- compartir la lista ---------- */
 
+/* Cuánto pide el menú de cada producto de la lista: { id: «600 g» } */
+function loQuePide() {
+  return Object.fromEntries(seleccionados().map(x => [x.producto.id, necesidadDe(x.producto.id)])
+    .filter(([, n]) => n).map(([id, n]) => [id, cantidadLegible(n.cant, n.unidad)]));
+}
+
 function textoPlano() {
+  const pide = loQuePide();
   const lineas = seleccionados().map(({ producto, cantidad }) =>
-    `· ${producto.n}${cantidad > 1 ? ` ×${cantidad}` : ''}`);
+    `· ${producto.n}${cantidad > 1 ? ` ×${cantidad}` : ''}${pide[producto.id] ? ` (${pide[producto.id]})` : ''}`);
   for (const l of estado.libres) lineas.push(`· ${l}`);
   return `LISTA DE COMPRA\n\n${lineas.join('\n')}`;
 }
@@ -402,7 +472,7 @@ document.addEventListener('ver-como-comprador', () => {
         peligro: true,
         accion: () => {
           crearCompra(estado.lista, estado.libres, firma,
-                      estado.urgencia, listaActiva()?.nombre || '');
+                      estado.urgencia, listaActiva()?.nombre || '', loQuePide());
           entrarComprador();
         } },
       { texto: 'Seguir con la que tenía',
@@ -412,7 +482,7 @@ document.addEventListener('ver-como-comprador', () => {
   }
 
   crearCompra(estado.lista, estado.libres, firma,
-              estado.urgencia, listaActiva()?.nombre || '');
+              estado.urgencia, listaActiva()?.nombre || '', loQuePide());
   entrarComprador();
 });
 
@@ -453,8 +523,8 @@ function pintarAjustes() {
       <h2>Aspecto</h2>
       <div class="cmp-tiendas" role="group" aria-label="Tema">
         ${TEMAS.map(t => `
-          <button data-set-tema="${t.id}"
-                  aria-pressed="${temaActual() === t.id}">${t.nombre}</button>`).join('')}
+          <button data-set-tema="${esc(t.id)}"
+                  aria-pressed="${temaActual() === t.id}">${esc(t.nombre)}</button>`).join('')}
       </div>
     </div>
 
@@ -846,6 +916,8 @@ function arrancar() {
   /* Las recetas que vienen con la app se cargan solas la primera vez */
   cargarPaquetesIncluidos([{ id: 'noviembre-2026', paquete: RECETAS_NOVIEMBRE }]);
   iniciarTema();
+  pintarAlerta();
+  anotarPrimerUso();
   vigilarIconos(document);
   iniciarGrid($('#v-grid'));
   iniciarResumen($('#v-resumen'));

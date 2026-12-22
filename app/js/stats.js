@@ -11,10 +11,11 @@
    ahí desde el primer día, solo hay que leerlo.
    ============================================================ */
 
-import { datos } from './almacen.js?v=40';
-import { POR_ID } from './estado.js?v=40';
-import { CAT_POR_ID, CATEGORIAS } from '../datos/categorias.js?v=40';
-import { TIENDA_POR_ID } from './tiendas.js?v=40';
+import { datos } from './almacen.js?v=41';
+import { mesLocal } from './util.js?v=41';
+import { POR_ID } from './estado.js?v=41';
+import { CAT_POR_ID, CATEGORIAS } from '../datos/categorias.js?v=41';
+import { TIENDA_POR_ID } from './tiendas.js?v=41';
 
 export const PERIODOS = [
   { id: 'mes',  nombre: 'Este mes',  meses: 0 },
@@ -42,8 +43,8 @@ export function ticketsDe(periodo) {
   const ahora = new Date();
 
   if (periodo === 'mes') {
-    const mes = ahora.toISOString().slice(0, 7);
-    return todos.filter(t => t.fecha.slice(0, 7) === mes);
+    const mes = mesLocal(ahora);
+    return todos.filter(t => mesLocal(t.fecha) === mes);
   }
 
   const def = PERIODOS.find(p => p.id === periodo);
@@ -87,7 +88,7 @@ export function porMes(cuantos = 6) {
   cursor.setDate(1);
 
   for (let i = 0; i < cuantos; i++) {
-    const k = cursor.toISOString().slice(0, 7);
+    const k = mesLocal(cursor);
     filas.unshift({
       clave: k,
       nombre: nombreMes(k),

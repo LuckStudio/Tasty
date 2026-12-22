@@ -37,6 +37,38 @@ export function esc(t) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
 }
 
+/* Limpia CUALQUIER dato que llegue de fuera (ticket importado, copia de
+   seguridad, recetas, enlace compartido): recorre todo y cambia los
+   caracteres con los que se podría colar código por otros parecidos.
+   Es la primera barrera; la segunda es esc() al pintar y la tercera la
+   política de seguridad (CSP) de index.html. */
+export function limpiarDeFuera(v, nivel = 0) {
+  if (typeof v === 'string') {
+    return v.replace(/[<>"`]/g, c => ({ '<': '‹', '>': '›', '"': '”', '`': '´' }[c]));
+  }
+  if (!v || typeof v !== 'object') return v;
+  if (nivel > 40) return null;                 // demasiado anidado: no es nuestro
+  if (Array.isArray(v)) return v.map(x => limpiarDeFuera(x, nivel + 1));
+  const o = {};
+  for (const [k, x] of Object.entries(v)) {
+    if (k === '__proto__') continue;
+    o[limpiarDeFuera(k)] = limpiarDeFuera(x, nivel + 1);
+  }
+  return o;
+}
+
+/* ---------- fechas del usuario ----------
+   toISOString() da la hora de Londres: en España, entre las 0:00 y las
+   2:00 dice que todavía es ayer. El día y el mes se miran siempre en la
+   hora del dispositivo. */
+export function diaLocal(cuando = new Date()) {
+  if (typeof cuando === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cuando)) return cuando;
+  const d = new Date(cuando);
+  if (isNaN(d.getTime())) return String(cuando).slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+export const mesLocal = cuando => diaLocal(cuando).slice(0, 7);
+
 /* Formato de moneda español */
 export function euros(n) {
   return new Intl.NumberFormat('es-ES', {

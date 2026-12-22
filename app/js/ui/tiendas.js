@@ -6,8 +6,8 @@
 import { TIENDAS, TIENDA_POR_ID, COLORES_TIENDA, crearTienda,
          editarTienda, activarTienda, borrarTienda, seUsaTienda,
          moverTienda, inicialesTienda, alternarFavorita,
-         hayFavoritas } from '../tiendas.js?v=40';
-import { $, tap } from '../util.js?v=40';
+         hayFavoritas } from '../tiendas.js?v=41';
+import { $, tap, esc } from '../util.js?v=41';
 
 let raiz;
 let editando = null;        // id, 'nueva' o null
@@ -149,28 +149,28 @@ export function pintarTiendas() {
 
 function filaTienda(t, i, total) {
   return `
-    <div class="tn-fila" style="--marca:${t.color}" data-off="${!t.activa}">
+    <div class="tn-fila" style="--marca:${esc(t.color)}" data-off="${!t.activa}">
       <i class="tn-sello">${inicialesTienda(t.id)}</i>
-      <button class="tn-n" data-tn-editar="${t.id}">
-        ${t.nombre}
-        <em>${t.corto}${t.propia ? ' · tuya' : ''}${
+      <button class="tn-n" data-tn-editar="${esc(t.id)}">
+        ${esc(t.nombre)}
+        <em>${esc(t.corto)}${t.propia ? ' · tuya' : ''}${
           seUsaTienda(t.id) ? ' · con datos' : ''}</em>
       </button>
       <span class="tn-acciones">
       ${t.activa ? `
-        <button class="tn-fav" data-tn-fav="${t.id}"
+        <button class="tn-fav" data-tn-fav="${esc(t.id)}"
                 data-on="${!!t.favorita}"
-                aria-label="${t.favorita ? 'Quitar de favoritos' : 'Marcar como favorito'} ${t.nombre}">
+                aria-label="${t.favorita ? 'Quitar de favoritos' : 'Marcar como favorito'} ${esc(t.nombre)}">
           ${t.favorita ? '★' : '☆'}
         </button>` : ''}
       ${t.activa && total > 1 ? `
-        <button class="tn-orden" data-tn-subir="${t.id}" ${i === 0 ? 'disabled' : ''}
-                aria-label="Subir ${t.nombre}">↑</button>
-        <button class="tn-orden" data-tn-bajar="${t.id}"
+        <button class="tn-orden" data-tn-subir="${esc(t.id)}" ${i === 0 ? 'disabled' : ''}
+                aria-label="Subir ${esc(t.nombre)}">↑</button>
+        <button class="tn-orden" data-tn-bajar="${esc(t.id)}"
                 ${i === total - 1 ? 'disabled' : ''}
-                aria-label="Bajar ${t.nombre}">↓</button>` : ''}
-      <button class="tn-off" data-tn-activar="${t.id}"
-              aria-label="${t.activa ? 'Desactivar' : 'Activar'} ${t.nombre}">
+                aria-label="Bajar ${esc(t.nombre)}">↓</button>` : ''}
+      <button class="tn-off" data-tn-activar="${esc(t.id)}"
+              aria-label="${t.activa ? 'Desactivar' : 'Activar'} ${esc(t.nombre)}">
         ${t.activa ? '−' : '+'}
       </button>
       </span>
@@ -196,12 +196,12 @@ function pintarEditor() {
     <div class="aj-bloque">
       <p class="fi-label">Nombre</p>
       <input class="ga-fecha" id="tn-nombre" type="text"
-             value="${(t.nombre || '').replace(/"/g, '&quot;')}"
+             value="${esc(t.nombre)}"
              placeholder="Frutería Paco" autocomplete="off">
 
       <p class="fi-label" style="margin-top:1.2rem">Tres letras para el ticket</p>
       <input class="ga-fecha" id="tn-corto" type="text" maxlength="3"
-             value="${t.corto || ''}" placeholder="FRP" autocomplete="off">
+             value="${esc(t.corto)}" placeholder="FRP" autocomplete="off">
 
       <p class="fi-label" style="margin-top:1.2rem">Color</p>
       <div class="tn-colores">

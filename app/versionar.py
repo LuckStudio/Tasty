@@ -24,7 +24,7 @@
  USO:  python3 versionar.py 14
 ============================================================
 """
-import re, sys, os, pathlib
+import re, sys, os, pathlib, base64, hashlib
 
 version = sys.argv[1] if len(sys.argv) > 1 else '13'
 
@@ -47,6 +47,13 @@ s = p.read_text(encoding='utf-8')
 s = re.sub(r'(href="(?:css|js|datos)/[^"?]+\.(?:css|js))(\?v=\d+)?"',
            lambda m: f'{m.group(1)}?v={version}"', s)
 s = re.sub(r'(src="js/app\.js)(\?v=\d+)?"', f'src="js/app.js?v={version}"', s)
+
+# Política de seguridad: solo se ejecutan los scripts de esta página cuyo
+# contenido coincide con su huella. Si se toca uno, aquí se actualiza.
+huellas = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(c.encode('utf-8')).digest()).decode() + "'"
+                   for c in re.findall(r'<script>(.*?)</script>', s, re.S))
+s, n = re.subn(r"script-src 'self'[^;]*;", f"script-src 'self' 'wasm-unsafe-eval' {huellas};", s, count=1)
+if not n: sys.exit('index.html se ha quedado sin política de seguridad (CSP)')
 p.write_text(s, encoding='utf-8')
 
 # --- sello de versión visible en Ajustes ---

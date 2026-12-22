@@ -289,7 +289,7 @@ a { color: var(--accent); }
    se abre desde la ficha queda tapado y no se puede pulsar. Los avisos
    (60) siguen por encima de las dos. */
 #hoja-fondo { z-index: 50; }
-.aviso { border-radius: var(--r-pill); background: var(--tinta); color: var(--papel); }
+.aviso { border-radius: var(--r-lg); background: var(--tinta); color: var(--papel); }
 
 /* ============================================================
    ZONAS TÁCTILES DE AL MENOS 44 px

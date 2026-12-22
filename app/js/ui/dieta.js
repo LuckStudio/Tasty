@@ -9,12 +9,12 @@ import { COMIDAS, PLANES, COMIDA_POR_ID, PLAN_POR_ID, recetas,
          cambiarIngrediente, nombreIngrediente, cuentaPorComida,
          faltaPorAnadir, recetasCubiertas, productosDe, textosDe,
          buscarParaReceta, resumenDieta, exportarRecetas, recetasTexto,
-         validarRecetas, importarRecetas, textoCantidad } from '../recetas.js?v=40';
-import { POR_ID, cantidad, alternar, sumar, anadirLibre } from '../estado.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { DIETA } from '../../datos/recetas-dieta.js?v=40';
-import { RECETAS_NOVIEMBRE } from '../../datos/recetas-noviembre.js?v=40';
-import { $, tap } from '../util.js?v=40';
+         validarRecetas, importarRecetas, textoCantidad } from '../recetas.js?v=41';
+import { POR_ID, cantidad, alternar, sumar, anadirLibre } from '../estado.js?v=41';
+import { iconoHTML } from '../iconos.js?v=41';
+import { DIETA } from '../../datos/recetas-dieta.js?v=41';
+import { RECETAS_NOVIEMBRE } from '../../datos/recetas-noviembre.js?v=41';
+import { $, tap, esc } from '../util.js?v=41';
 
 let raiz;
 let pantalla = 'inicio';       // inicio | receta | falta
@@ -462,9 +462,9 @@ function bloqueComida(c) {
 
   return `
     <section class="seccion" data-abierta="${abiertaEsta}">
-      <button class="seccion-cab" data-di-comida="${c.id}"
+      <button class="seccion-cab" data-di-comida="${esc(c.id)}"
               aria-expanded="${abiertaEsta}">
-        <h2>${c.nombre}</h2>
+        <h2>${esc(c.nombre)}</h2>
         <span class="seccion-cuenta">${cuenta.activas
           ? `${cuenta.activas} activas` : cuenta.total ? `${cuenta.total} guardadas` : '—'}</span>
         <span class="seccion-flecha" aria-hidden="true"></span>
@@ -476,13 +476,13 @@ function bloqueComida(c) {
             const suyas = lista.filter(r => r.plan === pl.id);
             if (!suyas.length) return '';
             return `
-              <p class="di-plan">${pl.nombre}</p>
+              <p class="di-plan">${esc(pl.nombre)}</p>
               ${suyas.map(r => filaReceta(r)).join('')}`;
           }).join('')}
           ${!lista.length
             ? '<p class="ga-nota" style="padding:0.8rem var(--pad-x)">Sin recetas para esta comida.</p>'
             : ''}
-          <button class="di-nueva" data-di-nueva="${c.id}">+ Añadir receta a ${c.nombre.toLowerCase()}</button>
+          <button class="di-nueva" data-di-nueva="${esc(c.id)}">+ Añadir receta a ${c.nombre.toLowerCase()}</button>
         </div>` : ''}
     </section>`;
 }
@@ -494,13 +494,13 @@ function filaReceta(r) {
 
   return `
     <div class="di-fila" data-activa="${r.activa}" data-lista="${completa}">
-      <button class="di-check" data-di-activa="${r.id}"
+      <button class="di-check" data-di-activa="${esc(r.id)}"
               role="checkbox" aria-checked="${r.activa}"
-              aria-label="${r.activa ? 'Desactivar' : 'Activar'} ${r.nombre}">
+              aria-label="${r.activa ? 'Desactivar' : 'Activar'} ${esc(r.nombre)}">
         ${r.activa ? '●' : '○'}
       </button>
-      <button class="di-n" data-di-receta="${r.id}">
-        ${r.nombre}
+      <button class="di-n" data-di-receta="${esc(r.id)}">
+        ${esc(r.nombre)}
         <em>${delCatalogo.length
           ? `${enLista} de ${delCatalogo.length} en la lista`
           : r.ingredientes.length ? `${r.ingredientes.length} ingredientes`
@@ -510,8 +510,8 @@ function filaReceta(r) {
         <span class="di-progreso" aria-hidden="true">
           <i style="width:${Math.round(enLista / delCatalogo.length * 100)}%"></i>
         </span>` : ''}
-      <button class="di-ed" data-di-editar="${r.id}"
-              aria-label="Editar ${r.nombre}">✎</button>
+      <button class="di-ed" data-di-editar="${esc(r.id)}"
+              aria-label="Editar ${esc(r.nombre)}">✎</button>
     </div>`;
 }
 
@@ -523,28 +523,28 @@ function pintarReceta() {
 
   raiz.innerHTML = `
     <div class="res-cab">
-      <h1>${r.nombre}</h1>
-      <p>${COMIDA_POR_ID[r.comida]?.nombre} · ${PLAN_POR_ID[r.plan]?.nombre}
+      <h1>${esc(r.nombre)}</h1>
+      <p>${esc(COMIDA_POR_ID[r.comida]?.nombre)} · ${esc(PLAN_POR_ID[r.plan]?.nombre)}
          · ${r.activa ? 'activa' : 'inactiva'}</p>
     </div>
 
     <div class="aj-bloque">
       <p class="fi-label">Nombre</p>
       <input class="ga-fecha" id="di-nombre" type="text"
-             value="${r.nombre.replace(/"/g, '&quot;')}" autocomplete="off">
+             value="${esc(r.nombre)}" autocomplete="off">
 
       <p class="fi-label" style="margin-top:1.2rem">Comida del día</p>
       <div class="cmp-tiendas">
         ${COMIDAS.map(c => `
-          <button data-di-mover="${c.id}"
-                  aria-pressed="${r.comida === c.id}">${c.nombre}</button>`).join('')}
+          <button data-di-mover="${esc(c.id)}"
+                  aria-pressed="${r.comida === c.id}">${esc(c.nombre)}</button>`).join('')}
       </div>
 
       <p class="fi-label" style="margin-top:1.2rem">Plan</p>
       <div class="cmp-pago">
         ${PLANES.map(p => `
-          <button data-di-plan="${p.id}"
-                  aria-pressed="${r.plan === p.id}">${p.nombre}</button>`).join('')}
+          <button data-di-plan="${esc(p.id)}"
+                  aria-pressed="${r.plan === p.id}">${esc(p.nombre)}</button>`).join('')}
       </div>
 
       <div class="di-activa">
@@ -575,7 +575,7 @@ function pintarReceta() {
                 <option value="${u}" ${ing.unidad === u ? 'selected' : ''}>${u}</option>`).join('')}
             </select>
           </label>
-          ${ing.id ? `<button class="di-ir" data-di-ficha="${ing.id}"
+          ${ing.id ? `<button class="di-ir" data-di-ficha="${esc(ing.id)}"
                              aria-label="Ver ficha">›</button>` : ''}
           <button class="ga-borrar" data-di-quitar-ing="${i}"
                   aria-label="Quitar ${nombreIngrediente(ing)}">×</button>
@@ -592,7 +592,7 @@ function pintarReceta() {
     <div class="aj-bloque">
       <p class="fi-label">Notas</p>
       <textarea class="di-notas" id="di-notas" rows="3"
-                placeholder="Cómo se hace, tiempos, trucos…">${r.notas || ''}</textarea>
+                placeholder="Cómo se hace, tiempos, trucos…">${esc(r.notas)}</textarea>
     </div>
 
     <div class="res-acciones">
@@ -609,8 +609,8 @@ function pintarSugerencias(texto) {
 
   nodo.innerHTML = `
     ${sugeridos.map(p => `
-      <button class="ga-sug" data-di-sug="${p.id}">
-        <span class="res-icono">${iconoHTML(p)}</span>${p.n}
+      <button class="ga-sug" data-di-sug="${esc(p.id)}">
+        <span class="res-icono">${iconoHTML(p)}</span>${esc(p.n)}
       </button>`).join('')}
     <button class="ga-sug ga-sug-libre" id="di-ing-libre">
       <span class="res-icono" aria-hidden="true">＋</span>
@@ -668,7 +668,7 @@ function pintarFalta() {
           <div class="di-ing">
             <span class="res-icono">${ing.id && POR_ID[ing.id]
               ? iconoHTML(POR_ID[ing.id]) : '<span aria-hidden="true">✏️</span>'}</span>
-            <span class="di-ing-n">${ing.id ? POR_ID[ing.id]?.n : ing.texto}
+            <span class="di-ing-n">${esc(ing.id ? POR_ID[ing.id]?.n : ing.texto)}
               <em>${textoCantidad(ing)} · ${ing.recetas.length === 1
                 ? ing.recetas[0]
                 : `en ${ing.recetas.length} recetas`}${ing.mezcla ? ' · unidades mezcladas' : ''}</em></span>
@@ -689,11 +689,11 @@ function pintarFalta() {
         ${cubiertas.map(c => `
           <div class="di-cubierta">
             <div class="st-fila-cab">
-              <span>${c.receta.nombre}<em>${c.tengo} de ${c.total}</em></span>
+              <span>${esc(c.receta.nombre)}<em>${c.tengo} de ${c.total}</em></span>
               <b>${c.pct}%</b>
             </div>
             <div class="st-barra"><i style="width:${Math.max(c.pct, 1)}%"></i></div>
-            ${c.faltan.length ? `<p class="di-faltan">Falta: ${c.faltan.join(', ')}</p>` : ''}
+            ${c.faltan.length ? `<p class="di-faltan">Falta: ${esc(c.faltan.join(', '))}</p>` : ''}
           </div>`).join('')}
       </div>` : ''}
 
