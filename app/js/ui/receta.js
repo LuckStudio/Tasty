@@ -4,18 +4,21 @@
    en letra grande y «Añadir al menú».
    ============================================================ */
 
-import { recetaPorId, editarReceta, nombreIngrediente, textoCantidad } from '../recetas.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { cantidadEscalada, anadirReceta, fechaISO, sumarDias, franjaDeReceta, mensajeNoCabe } from '../menu.js?v=40';
-import { disponibilidad, esFalta } from '../despensa.js?v=40';
-import { formatearCantidad } from '../unidades.js?v=40';
+import { recetaPorId, editarReceta, nombreIngrediente, textoCantidad, porCompletar } from '../recetas.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { cantidadEscalada, anadirReceta, fechaISO, sumarDias, franjaDeReceta, mensajeNoCabe } from '../menu.js?v=42';
+import { disponibilidad, esFalta } from '../despensa.js?v=42';
+import { formatearCantidad } from '../unidades.js?v=42';
 import { imagenReceta, puntoReceta, diaCorto, diaLargo, diaNumero, mesCorto, relativo, nombreFranja }
-  from './receta-comun.js?v=40';
-import { COMIDA_POR_ID } from '../recetas.js?v=40';
-import { personas } from '../hogar.js?v=40';
-import { costePorRacion } from '../menu.js?v=40';
-import { ultimaVezCocinada, vecesCocinada, textoHace } from '../cocina.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+  from './receta-comun.js?v=42';
+import { COMIDA_POR_ID } from '../recetas.js?v=42';
+import { personas } from '../hogar.js?v=42';
+import { costePorRacion } from '../menu.js?v=42';
+import { ultimaVezCocinada, vecesCocinada, textoHace } from '../cocina.js?v=42';
+import { fotoDe, guardarFoto, quitarFoto } from '../fotos.js?v=42';
+import { mantenerDespierta, sePuedeMantener } from '../despierta.js?v=42';
+import { abrirCompletar } from './completar.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let raiz = null, id = null, tab = 'ingredientes', raciones = null, volver = 'menu', cb = {};
 
@@ -38,6 +41,8 @@ export function iniciarReceta(nodo, callbacks) {
     if (pestana) { tap(); tab = pestana.dataset.rcTab; pintarReceta(); return; }
 
     if (t.closest('#rc-fav')) { tap(); editarReceta(id, { favorita: !r.favorita }); pintarReceta(); return; }
+    if (t.closest('#rc-foto')) { tap(); menuFoto(r); return; }
+    if (t.closest('#rc-completar')) { tap(); abrirCompletar(id, () => pintarReceta()); return; }
     if (t.closest('#rc-editar')) { cb.alEditar(id); return; }
 
     const menos = t.closest('#rc-menos'), mas = t.closest('#rc-mas');
@@ -52,6 +57,38 @@ export function iniciarReceta(nodo, callbacks) {
     const ing = t.closest('[data-rc-prod]');
     if (ing) document.dispatchEvent(new CustomEvent('abrir-ficha', { detail: +ing.dataset.rcProd }));
   });
+}
+
+/* ---------- la foto ---------- */
+
+let entrada = null;
+function elegirFoto(idReceta, camara) {
+  entrada?.remove();
+  entrada = document.createElement('input');
+  entrada.type = 'file'; entrada.accept = 'image/*'; entrada.hidden = true;
+  if (camara) entrada.setAttribute('capture', 'environment');
+  entrada.id = 'rc-archivo';
+  entrada.addEventListener('change', async () => {
+    const f = entrada.files?.[0];
+    if (!f) return;
+    const r = await guardarFoto(idReceta, f);
+    document.dispatchEvent(new CustomEvent('aviso', { detail: r.ok ? 'Foto guardada' : r.error }));
+    if (r.ok && id === idReceta && !raiz.hidden) pintarReceta();
+  });
+  document.body.appendChild(entrada);
+  entrada.click();
+}
+
+function menuFoto(r) {
+  document.dispatchEvent(new CustomEvent('abrir-hoja', { detail: {
+    titulo: `Foto de «${r.nombre}»`,
+    opciones: [
+      { texto: 'Hacer una foto', accion: () => elegirFoto(r.id, true) },
+      { texto: 'Elegir una imagen', nota: 'De la galería o de tus archivos', accion: () => elegirFoto(r.id, false) },
+      ...(fotoDe(r.id) ? [{ texto: 'Quitar la foto', peligro: true,
+        accion: async () => { await quitarFoto(r.id); pintarReceta(); } }] : []),
+      { texto: 'Cancelar' }
+    ] } }));
 }
 
 /* Añadir al menú: se elige el día; la franja es la de la propia receta (un
@@ -110,6 +147,7 @@ export function pintarReceta() {
     raiz.innerHTML = `<div class="rv-cab"><button class="barra-btn rv-atras" id="rc-atras" aria-label="Volver">‹</button><div><h1>Receta no encontrada</h1></div></div>`;
     return;
   }
+  if (!raiz.hidden) mantenerDespierta(tab === 'pasos');
   const n = raciones || personas();
   const comida = COMIDA_POR_ID[r.comida]?.nombre || '';
 
@@ -117,6 +155,8 @@ export function pintarReceta() {
     <div class="rc-hero">
       ${imagenReceta(r, 'rc-grande')}
       <button class="rv-atras rc-btn-atras" id="rc-atras" aria-label="Volver">‹</button>
+      <button class="rv-atras rc-btn-foto" id="rc-foto" aria-label="${fotoDe(r.id) ? 'Cambiar la foto' : 'Poner una foto'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button>
       <button class="rv-atras rc-btn-fav" id="rc-fav" aria-label="${r.favorita ? 'Quitar el corazón' : 'Marcar con el corazón'}" aria-pressed="${!!r.favorita}">${r.favorita ? '♥' : '♡'}</button>
     </div>
     <div class="rc-cuerpo">
@@ -143,15 +183,17 @@ export function pintarReceta() {
           const cant = cantidadEscalada(ing, r, n);
           const txt = cant == null ? 'al gusto' : textoCantidad({ ...ing, cant });
           return `<li>
-            <button class="rc-ing" ${ing.id ? `data-rc-prod="${ing.id}"` : ''}>
+            <button class="rc-ing" ${ing.id ? `data-rc-prod="${esc(ing.id)}"` : ''}>
               <span class="rc-ing-n">${esc(nombreIngrediente(ing))}${ing.alternativa ? `<small> o ${esc(ing.alternativa.toLowerCase())}</small>` : ''}${ing.nota ? `<small> · ${esc(ing.nota)}</small>` : ''}</span>
               <span class="rc-ing-c">${esc(txt)}</span>
               ${estadoChip(ing, r, n)}
             </button></li>`;
         }).join('')}
       </ul>
+      ${porCompletar(r).length ? `<button class="btn-secundario" id="rc-completar">Completar ${porCompletar(r).length} ${porCompletar(r).length === 1 ? 'cantidad' : 'cantidades'}</button>` : ''}
       ${r.notas ? `<p class="rc-notas">${esc(r.notas)}</p>` : ''}`
       : (r.pasos || []).length ? `
+      ${sePuedeMantener() ? '<p class="rc-despierta">La pantalla no se apaga mientras sigues los pasos</p>' : ''}
       <ol class="rc-pasos-lista">
         ${r.pasos.map((p, i) => `<li><span class="rc-n">${i + 1}</span><p>${esc(p.texto)}${p.min ? `<small> · ${p.min} min</small>` : ''}</p></li>`).join('')}
       </ol>`

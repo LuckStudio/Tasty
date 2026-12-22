@@ -5,11 +5,11 @@
    ============================================================ */
 
 import { estadoInicial, cambiarModo, teclear, aplicarAtajo, atajosDe, leer, mostrar,
-         aproximacion, modosDe, nombreModo } from '../cantidad.js?v=40';
-import { formatearCantidad } from '../unidades.js?v=40';
-import { SUFIJO_BASE } from '../precios.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+         aproximacion, modosDe, nombreModo } from '../cantidad.js?v=42';
+import { formatearCantidad } from '../unidades.js?v=42';
+import { SUFIJO_BASE } from '../precios.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let fondo = null, ctx = null;
 

@@ -10,16 +10,16 @@
    errores y hacía cientos de peticiones inútiles.
    ============================================================ */
 
-import { slug, rutaIcono } from './util.js?v=40';
-import { SET_ICONOS } from '../datos/iconos.js?v=40';
+import { slug, rutaIcono, esc } from './util.js?v=42';
+import { SET_ICONOS } from '../datos/iconos.js?v=42';
 
 /* Si un SVG declarado no está en el servidor, se apunta para no
    volver a pedirlo durante esta sesión */
 const fallidos = new Set();
 
 function reserva(p) {
-  if (p.e) return `<span aria-hidden="true">${p.e}</span>`;
-  return `<span class="prod-inicial" aria-hidden="true">${p.n[0].toUpperCase()}</span>`;
+  if (p.e) return `<span aria-hidden="true">${esc(p.e)}</span>`;
+  return `<span class="prod-inicial" aria-hidden="true">${esc(String(p.n || '?')[0].toUpperCase())}</span>`;
 }
 
 /* Devuelve el HTML interior del contenedor de icono */

@@ -17,9 +17,10 @@
    para poder cocinar lo que tienes planeado.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { POR_ID, PRODUCTOS } from './estado.js?v=40';
-import { nuevoId, normalizar } from './util.js?v=40';
+import { datos, guardar } from './almacen.js?v=42';
+import { POR_ID, PRODUCTOS } from './estado.js?v=42';
+import { nuevoId, normalizar, limpiarDeFuera } from './util.js?v=42';
+import { esBasico } from './basicos.js?v=42';
 
 export const COMIDAS = [
   { id: 'desayuno', nombre: 'Desayuno', orden: 1 },
@@ -167,9 +168,34 @@ export function cambiarIngrediente(idReceta, i, cambios) {
   if (cambios.cant !== undefined) {
     const n = parseFloat(String(cambios.cant).replace(',', '.'));
     ing.cant = Number.isFinite(n) && n > 0 ? n : 1;
+    delete ing.sinCantidad; delete ing.alGusto;      // ya no va «al gusto»
   }
   if (cambios.unidad !== undefined) ing.unidad = cambios.unidad;
   avisar();
+}
+
+/* Los ingredientes sin cantidad que convendría rellenar: [{ ing, i }]. Los
+   básicos (sal, especias…) y los que has dejado «al gusto» no cuentan. */
+export function porCompletar(r) {
+  return (r?.ingredientes || []).map((ing, i) => ({ ing, i }))
+    .filter(({ ing }) => (ing.sinCantidad || !(ing.cant > 0)) && !ing.alGusto
+      && !(ing.id && esBasico(POR_ID[ing.id])));
+}
+export const cuantosPorCompletar = () => todas().reduce((a, r) => a + porCompletar(r).length, 0);
+
+/* La cantidad se escribe para una persona y se guarda para las raciones
+   de la receta */
+export function completarIngrediente(idReceta, i, { cant, unidad, alGusto }) {
+  const r = recetaPorId(idReceta), ing = r?.ingredientes[i];
+  if (!ing) return false;
+  if (alGusto) { ing.alGusto = true; avisar(); return true; }
+  const n = parseFloat(String(cant).replace(',', '.'));
+  if (!(n > 0) || n > 10000 || !['g', 'ml', 'ud'].includes(unidad)) return false;
+  ing.cant = Math.round(n * (r.raciones || 1) * 100) / 100;
+  ing.unidad = unidad;
+  delete ing.sinCantidad; delete ing.alGusto;
+  avisar();
+  return true;
 }
 
 /* «150 g» o «al gusto» cuando la receta no da cantidad */
@@ -364,7 +390,7 @@ export function recetasTexto() {
 
 export function validarRecetas(texto) {
   let d;
-  try { d = JSON.parse(String(texto).trim()); }
+  try { d = limpiarDeFuera(JSON.parse(String(texto).trim())); }
   catch { return { ok: false, error: 'Eso no es un archivo de recetas válido.' }; }
 
   if (!d || typeof d !== 'object') {
@@ -439,6 +465,7 @@ export function importarRecetas(d, { sustituir = false } = {}) {
         cant: sinCantidad ? null : (Number.isFinite(+i.cant) && +i.cant > 0 ? +i.cant : 1),
         unidad: sinCantidad ? null : (i.unidad || 'ud'),
         ...(sinCantidad ? { sinCantidad: true } : {}),
+        ...(sinCantidad && i.alGusto === true ? { alGusto: true } : {}),
         ...(i.alternativa ? { alternativa: String(i.alternativa).slice(0, 60) } : {}),
         ...(i.nota ? { nota: String(i.nota).slice(0, 60) } : {})
       });

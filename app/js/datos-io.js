@@ -16,11 +16,13 @@
               haber puesto delante el botón de exportar.
    ============================================================ */
 
-import { datos, guardar, borrarTodo } from './almacen.js?v=40';
-import { reconstruirCatalogo, POR_ID } from './estado.js?v=40';
-import { reconstruirTiendas, TIENDA_POR_ID } from './tiendas.js?v=40';
-import { CATALOGO_VERSION } from '../datos/catalogo.js?v=40';
-import { importarRecetas } from './recetas.js?v=40';
+import { datos, guardar, borrarTodo } from './almacen.js?v=42';
+import { borrarFotos } from './fotos.js?v=42';
+import { limpiarDeFuera } from './util.js?v=42';
+import { reconstruirCatalogo, POR_ID } from './estado.js?v=42';
+import { reconstruirTiendas, TIENDA_POR_ID } from './tiendas.js?v=42';
+import { CATALOGO_VERSION } from '../datos/catalogo.js?v=42';
+import { importarRecetas } from './recetas.js?v=42';
 
 export const FORMATO = 'lista-compra-luckstudio-copia';
 
@@ -176,7 +178,7 @@ export function nombreArchivo(extension) {
 
 export function validarCopia(texto) {
   let c;
-  try { c = JSON.parse(String(texto).trim()); }
+  try { c = limpiarDeFuera(JSON.parse(String(texto).trim())); }
   catch { return { ok: false, error: 'Eso no es una copia válida.' }; }
 
   if (!c || typeof c !== 'object') {
@@ -311,7 +313,8 @@ export function fusionar(copia) {
       const lista = Array.isArray(dia[f]) ? dia[f] : [];
       limpio[f] = lista.slice(0, 6)
         .filter(x => x && /^[a-z0-9_-]{1,60}$/.test(String(x.r || '')))
-        .map(x => ({ r: x.r, n: Math.max(1, Math.min(20, Math.round(Number(x.n)) || 1)) }));
+        .map(x => ({ r: x.r, n: Math.max(1, Math.min(20, Math.round(Number(x.n)) || 1)),
+          ...(FECHA.test(x.c) ? { c: x.c } : {}) }));
     }
     if (dia.fuera && typeof dia.fuera === 'object') {
       limpio.fuera = {};
@@ -359,8 +362,9 @@ export function fusionar(copia) {
 
 /* ---------- borrado ---------- */
 
-export function limpiarTodo() {
+export async function limpiarTodo() {
   borrarTodo();
+  await borrarFotos();
   /* Se recarga para arrancar de cero sin estados a medias */
   location.reload();
 }

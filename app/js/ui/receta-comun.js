@@ -4,12 +4,13 @@
    su ingrediente principal), día y franja en texto.
    ============================================================ */
 
-import { POR_ID } from '../estado.js?v=40';
-import { colorDeReceta, aFecha, fechaISO, sumarDias, FRANJA_POR_ID } from '../menu.js?v=40';
-import { sanearFoto, slugReceta } from '../recetas.js?v=40';
-import { FOTOS_RECETAS } from '../../datos/fotos-recetas.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { esc } from '../util.js?v=40';
+import { POR_ID } from '../estado.js?v=42';
+import { colorDeReceta, aFecha, fechaISO, sumarDias, FRANJA_POR_ID } from '../menu.js?v=42';
+import { sanearFoto, slugReceta } from '../recetas.js?v=42';
+import { FOTOS_RECETAS } from '../../datos/fotos-recetas.js?v=42';
+import { fotoDe } from '../fotos.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { esc } from '../util.js?v=42';
 
 /* Si una foto no existe (todavía no se ha subido), se quita y se ve el
    color de la receta. Escucha en captura porque «error» no sube. */
@@ -26,12 +27,12 @@ export function imagenReceta(r, extra = '') {
   const color = colorDeReceta(r);
   const principal = (r.ingredientes || []).find(i => i.id && POR_ID[i.id]);
   const icono = principal ? iconoHTML(POR_ID[principal.id]) : '<span aria-hidden="true">🍽️</span>';
-  /* Foto: la indicada en la receta o la del nombre; solo si existe */
+  /* Primero la foto que hayas puesto tú; si no, la indicada en la receta o la del nombre; solo si existe */
   const candidato = r.foto ? sanearFoto(r.foto) : slugReceta(r.nombre);
   const slug = FOTOS_RECETAS.has(candidato) ? candidato : '';
   return `<span class="rc-img ${extra}" style="--rc:${color}">
     <span class="rc-ico">${icono}</span>
-    ${slug ? `<img class="rc-foto" src="recetas/${slug}.jpg" alt="" loading="lazy">` : ''}</span>`;
+    ${fotoDe(r.id) ? `<img class="rc-foto" src="${fotoDe(r.id)}" alt="">` : slug ? `<img class="rc-foto" src="recetas/${slug}.jpg" alt="" loading="lazy">` : ''}</span>`;
 }
 
 export const puntoReceta = r => `<i class="rc-punto" style="background:${colorDeReceta(r)}" aria-hidden="true"></i>`;

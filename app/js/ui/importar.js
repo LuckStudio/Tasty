@@ -7,8 +7,9 @@
    guarda el histórico completo sin perder lo que ya tenía.
    ============================================================ */
 
-import { validarCopia, fusionar, cuantoHay } from '../datos-io.js?v=40';
-import { euros, $, tap } from '../util.js?v=40';
+import { validarCopia, fusionar, cuantoHay } from '../datos-io.js?v=42';
+import { restaurarFotos } from '../fotos.js?v=42';
+import { euros, $, tap } from '../util.js?v=42';
 
 let raiz, previa = null;
 
@@ -63,9 +64,10 @@ function revisar() {
   pintarImportar();
 }
 
-function confirmar() {
+async function confirmar() {
   if (!previa) return;
   const informe = fusionar(previa.copia);
+  const fotos = previa.copia.fotos;
   previa = null;
 
   const partes = [];
@@ -74,6 +76,10 @@ function confirmar() {
   if (informe.precios) partes.push(`${informe.precios} precios`);
   if (informe.productos) partes.push(`${informe.productos} productos`);
   if (informe.tiendas) partes.push(`${informe.tiendas} tiendas`);
+  if (fotos) {
+    const n = await restaurarFotos(fotos);
+    if (n) partes.push(`${n} ${n === 1 ? 'foto' : 'fotos'}`);
+  }
 
   aviso(partes.length ? partes.join(' · ') : 'No había nada nuevo que añadir');
   pintarImportar();

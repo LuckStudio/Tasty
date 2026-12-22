@@ -73,7 +73,7 @@
 .rv-crear { display: block; width: 100%; text-align: center; margin-top: 4px; color: var(--muted-2); }
 
 .rv-pie {
-  position: sticky; bottom: 0; margin-top: 16px; padding: 12px var(--pad-x) calc(12px + var(--safe-bottom));
+  position: sticky; bottom: -2rem; margin-top: 16px; padding: 12px var(--pad-x) calc(12px + var(--safe-bottom));
   background: var(--papel); border-top: 1px dashed var(--perforado); display: flex; flex-direction: column; gap: 8px;
 }
 .rv-pie p { font-size: 0.74rem; line-height: 1.5; color: var(--muted); text-align: center; }

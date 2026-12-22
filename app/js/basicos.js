@@ -10,7 +10,7 @@
    Si el usuario no ha decidido nada, valen estos por defecto.
    ============================================================ */
 
-import { editarProducto } from './catalogo-edit.js?v=40';
+import { editarProducto } from './catalogo-edit.js?v=42';
 
 /* Aceite de oliva, sal, azúcar, vinagre, especias, pimentón, canela, orégano */
 export const BASICOS_POR_DEFECTO = new Set([701, 702, 703, 713, 715, 716, 744, 745]);

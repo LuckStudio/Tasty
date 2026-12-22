@@ -3,20 +3,20 @@
    Catálogo editable, iconos, export e importación
    ============================================================ */
 
-import { catalogoCompleto, POR_ID } from '../estado.js?v=40';
+import { catalogoCompleto, POR_ID } from '../estado.js?v=42';
 import { crearProducto, editarProducto, archivarProducto,
          restaurarProducto, borrarProductoNuevo, puedeBorrarse,
          catalogarPendiente, comprobarIconos, exportar,
          importarSnapshot, estadoCatalogo, rutaDe, slugDe,
          localesRedundantes, limpiarRedundantes }
-  from '../catalogo-edit.js?v=40';
-import { pendientes } from '../gastos.js?v=40';
-import { SET_ICONOS } from '../../datos/iconos.js?v=40';
-import { preferencias, alternarPreferencia, moverPreferencia } from '../precios.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { CATEGORIAS, CAT_POR_ID, FRECUENCIAS } from '../../datos/categorias.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { normalizar, $, tap } from '../util.js?v=40';
+  from '../catalogo-edit.js?v=42';
+import { pendientes } from '../gastos.js?v=42';
+import { SET_ICONOS } from '../../datos/iconos.js?v=42';
+import { preferencias, alternarPreferencia, moverPreferencia } from '../precios.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { CATEGORIAS, CAT_POR_ID, FRECUENCIAS } from '../../datos/categorias.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { normalizar, $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let pantalla = 'lista';     // lista | editor | iconos | datos
@@ -256,12 +256,12 @@ function filaProducto(p) {
   if (p.a)       etiquetas.push('<em class="ad-tag ad-tag-gris">Archivado</em>');
 
   return `
-    <button class="ad-fila" data-editar="${p.id}">
+    <button class="ad-fila" data-editar="${esc(p.id)}">
       <span class="res-icono">${iconoHTML(p)}</span>
-      <span class="ad-fila-n">${p.n}${etiquetas.length
+      <span class="ad-fila-n">${esc(p.n)}${etiquetas.length
         ? `<span class="ad-tags">${etiquetas.join('')}</span>` : ''}
         <em>${CAT_POR_ID[p.c]?.nombre || p.c} · ${p.u}</em></span>
-      <span class="ad-id">${p.id}</span>
+      <span class="ad-id">${esc(p.id)}</span>
     </button>`;
 }
 
@@ -299,7 +299,7 @@ function pintarLista() {
       <div class="ga-aviso">
         <b>${redundantes.length} ${redundantes.length === 1
           ? 'producto ya consolidado' : 'productos ya consolidados'}</b>
-        <p>${redundantes.map(p => p.n).join(', ')} ya
+        <p>${esc(redundantes.map(p => p.n).join(', '))} ya
         ${redundantes.length === 1 ? 'está' : 'están'} en el catálogo de
         serie, así que ${redundantes.length === 1 ? 'tu copia local sobra' : 'tus copias locales sobran'}.
         Puedes retirar${redundantes.length === 1 ? 'la' : 'las'} sin perder nada.</p>
@@ -312,9 +312,9 @@ function pintarLista() {
       <div class="aj-bloque">
         <h2>Por catalogar · ${pend.length}</h2>
         ${pend.map(p => `
-          <button class="ad-fila" data-catalogar="${p.clave}">
+          <button class="ad-fila" data-catalogar="${esc(p.clave)}">
             <span class="res-icono" aria-hidden="true">＋</span>
-            <span class="ad-fila-n">${p.nombre}
+            <span class="ad-fila-n">${esc(p.nombre)}
               <em>${p.veces} ${p.veces === 1 ? 'compra' : 'compras'}</em></span>
             <span class="ad-id">añadir</span>
           </button>`).join('')}
@@ -322,13 +322,13 @@ function pintarLista() {
 
     <div class="ga-buscador" style="margin-top:1.4rem">
       <input id="ad-buscar" type="text" placeholder="Buscar en el catálogo"
-             value="${busqueda}" autocomplete="off">
+             value="${esc(busqueda)}" autocomplete="off">
     </div>
 
     <div class="st-periodos">
       ${FILTROS.map(f => `
-        <button data-filtro="${f.id}"
-                aria-pressed="${filtro === f.id}">${f.nombre}</button>`).join('')}
+        <button data-filtro="${esc(f.id)}"
+                aria-pressed="${filtro === f.id}">${esc(f.nombre)}</button>`).join('')}
     </div>
 
     <div class="ad-cuenta"><span id="ad-cuenta">0</span> productos</div>
@@ -365,34 +365,34 @@ function pintarEditor() {
       <h1>${titulo}</h1>
       <p>${esNuevo || esPendiente
         ? 'Se le asignará un id permanente'
-        : `Id ${p.id} · no cambia nunca`}</p>
+        : `Id ${esc(p.id)} · no cambia nunca`}</p>
     </div>
 
     <div class="aj-bloque">
       <p class="fi-label">Nombre</p>
-      <input class="ga-fecha" id="ad-n" type="text" value="${p.n.replace(/"/g, '&quot;')}"
+      <input class="ga-fecha" id="ad-n" type="text" value="${esc(p.n)}"
              placeholder="Tomate cherry" autocomplete="off">
 
       <p class="fi-label" style="margin-top:1.2rem">Categoría</p>
       <select class="ga-fecha" id="ad-c">
         ${CATEGORIAS.map(c => `
-          <option value="${c.id}" ${c.id === p.c ? 'selected' : ''}>${c.nombre}</option>`).join('')}
+          <option value="${esc(c.id)}" ${c.id === p.c ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}
       </select>
 
       <p class="fi-label" style="margin-top:1.2rem">Con qué frecuencia se compra</p>
       <select class="ga-fecha" id="ad-f">
         ${FRECUENCIAS.map(f => `
-          <option value="${f.id}" ${f.id === p.f ? 'selected' : ''}>${f.nombre}</option>`).join('')}
+          <option value="${esc(f.id)}" ${f.id === p.f ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('')}
       </select>
 
       <p class="fi-label" style="margin-top:1.2rem">Cómo se compara su precio</p>
       <select class="ga-fecha" id="ad-u">
         ${UNIDADES.map(u => `
-          <option value="${u.id}" ${u.id === p.u ? 'selected' : ''}>${u.nombre}</option>`).join('')}
+          <option value="${esc(u.id)}" ${u.id === p.u ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}
       </select>
 
       <p class="fi-label" style="margin-top:1.2rem">Emoji de reserva</p>
-      <input class="ga-fecha" id="ad-e" type="text" value="${p.e || ''}"
+      <input class="ga-fecha" id="ad-e" type="text" value="${esc(p.e)}"
              placeholder="🍅" maxlength="4" autocomplete="off">
       <p class="ga-nota">Se usa mientras no exista su SVG.</p>
     </div>
@@ -430,7 +430,7 @@ function bloqueDonde(id) {
           ${prefs.map((t, i) => `
             <li style="--marca:${TIENDA_POR_ID[t]?.color || 'var(--muted)'}">
               <b>${i === 0 ? '★' : i + 1}</b>
-              <span>${TIENDA_POR_ID[t]?.nombre || t}
+              <span>${esc(TIENDA_POR_ID[t]?.nombre || t)}
                 <em>${i === 0 ? 'Primera opción' : 'Plan B'}</em></span>
               <button data-ad-subir="${t}" ${i === 0 ? 'disabled' : ''}
                       aria-label="Subir">↑</button>
@@ -442,7 +442,7 @@ function bloqueDonde(id) {
 
       <div class="cmp-tiendas" style="margin-top:0.8rem">
         ${tiendasActivas().filter(t => !prefs.includes(t.id)).map(t => `
-          <button data-ad-pref="${t.id}" style="--marca:${t.color}">+ ${t.nombre}</button>`).join('')}
+          <button data-ad-pref="${esc(t.id)}" style="--marca:${esc(t.color)}">+ ${esc(t.nombre)}</button>`).join('')}
       </div>
       <p class="ga-nota">La primera manda para agrupar la lista y estimar el
       gasto. Las siguientes son adonde ir si está cerrado o no queda.</p>
@@ -486,7 +486,7 @@ function pintarIconos() {
           ${informeIconos.faltan.slice(0, 40).map(x => `
             <div class="ad-ruta-fila">
               <code>${x.ruta}</code>
-              <span>${x.producto.n}</span>
+              <span>${esc(x.producto.n)}</span>
             </div>`).join('')}
           ${informeIconos.faltan.length > 40
             ? `<p class="ga-nota">Y ${informeIconos.faltan.length - 40} más.</p>` : ''}

@@ -4,8 +4,8 @@
 
 import { listas, listaActiva, cambiarA, crearLista, renombrarLista,
          borrarLista, vaciarLista, copiarA, cuantosEn, EMOJIS }
-  from '../listas.js?v=40';
-import { $, tap } from '../util.js?v=40';
+  from '../listas.js?v=42';
+import { $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let editando = null;          // id, 'nueva' o null
@@ -160,7 +160,7 @@ export function pintarListas() {
   raiz.innerHTML = `
     <div class="res-cab">
       <h1>Listas</h1>
-      <p>${todas.length} ${todas.length === 1 ? 'lista' : 'listas'} · estás en ${activa.nombre}</p>
+      <p>${todas.length} ${todas.length === 1 ? 'lista' : 'listas'} · estás en ${esc(activa.nombre)}</p>
     </div>
 
     <div class="aj-bloque">
@@ -175,14 +175,14 @@ export function pintarListas() {
         const esActiva = l.id === activa.id;
         return `
           <div class="ls-ficha" data-activa="${esActiva}">
-            <button class="ls-usar" data-ls-usar="${l.id}">
-              <i>${l.emoji}</i>
-              <span>${l.nombre}
+            <button class="ls-usar" data-ls-usar="${esc(l.id)}">
+              <i>${esc(l.emoji)}</i>
+              <span>${esc(l.nombre)}
                 <em>${n ? `${n} ${n === 1 ? 'cosa' : 'cosas'}` : 'Vacía'}${
                   esActiva ? ' · en uso' : ''}</em></span>
             </button>
-            <button class="ls-ed" data-ls-editar="${l.id}"
-                    aria-label="Editar ${l.nombre}">✎</button>
+            <button class="ls-ed" data-ls-editar="${esc(l.id)}"
+                    aria-label="Editar ${esc(l.nombre)}">✎</button>
           </div>`;
       }).join('')}
     </div>
@@ -220,7 +220,7 @@ function pintarEditor() {
     <div class="aj-bloque">
       <p class="fi-label">Nombre</p>
       <input class="ga-fecha" id="ls-nombre" type="text"
-             value="${(l.nombre || '').replace(/"/g, '&quot;')}"
+             value="${esc(l.nombre)}"
              placeholder="Piso de la playa" autocomplete="off">
 
       <p class="fi-label" style="margin-top:1.2rem">Icono</p>

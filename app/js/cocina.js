@@ -9,10 +9,10 @@
    datos.cocinadas[idReceta] = ['2026-11-16', '2026-11-02', …]  (las 12 últimas)
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { recetaPorId } from './recetas.js?v=40';
-import { descontarReceta } from './despensa.js?v=40';
-import { fechaISO, aFecha } from './menu.js?v=40';
+import { datos, guardar } from './almacen.js?v=42';
+import { recetaPorId } from './recetas.js?v=42';
+import { descontarReceta } from './despensa.js?v=42';
+import { fechaISO, aFecha, marcarCocinado } from './menu.js?v=42';
 
 const oyentes = new Set();
 export function suscribirCocinado(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }
@@ -50,16 +50,20 @@ export function textoHace(fecha, hoy = fechaISO()) {
 }
 
 /* items: [{ receta, raciones }]. Devuelve cuánto se descontó y cuánto no
-   se pudo cuantificar (por ejemplo «tomate» sin cantidad). */
+   se pudo cuantificar (por ejemplo «tomate» sin cantidad). `dudosos` son
+   los productos usados de los que no se sabe cuánto queda. */
 export function terminarDeCocinar(items, fecha = fechaISO()) {
   let descontados = 0, sinCuantificar = 0, recetas = 0;
-  for (const { receta, raciones } of items) {
+  const dudosos = new Set();
+  for (const { receta, raciones, fecha: dia, franja } of items) {
     if (!recetaPorId(receta.id)) continue;
     const r = descontarReceta(receta, raciones);
     descontados += r.descontados; sinCuantificar += r.sinCuantificar;
+    for (const id of r.dudosos) dudosos.add(id);
+    if (dia && franja) marcarCocinado(dia, franja, receta.id, fecha);
     registrarCocinada(receta.id, fecha);
     recetas++;
   }
   if (recetas) avisar();
-  return { recetas, descontados, sinCuantificar };
+  return { recetas, descontados, sinCuantificar, dudosos: [...dudosos] };
 }

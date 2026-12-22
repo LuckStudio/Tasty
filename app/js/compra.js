@@ -11,13 +11,13 @@
    donde se dejó (cerrar la app en mitad del súper no borra nada).
    ============================================================ */
 
-import { nuevoId } from './util.js?v=40';
-import { POR_ID } from './estado.js?v=40';
-import { aprenderDeTicket, preciosDe } from './precios.js?v=40';
-import { recordarTienda } from './ruta.js?v=40';
-import { desdeTicket } from './despensa.js?v=40';
-import { registrarPendientes } from './gastos.js?v=40';
-import { datos, guardar } from './almacen.js?v=40';
+import { nuevoId } from './util.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { aprenderDeTicket, preciosDe } from './precios.js?v=42';
+import { recordarTienda } from './ruta.js?v=42';
+import { desdeTicket } from './despensa.js?v=42';
+import { registrarPendientes } from './gastos.js?v=42';
+import { datos, guardar } from './almacen.js?v=42';
 const oyentes = new Set();
 
 export function suscribirCompra(fn) {
@@ -35,7 +35,9 @@ export function tickets() { return datos.tickets; }
 
 /* ---------- crear ---------- */
 
-export function crearCompra(lista, libres, firma, urgencias = {}, nombre = '') {
+/* `pide` trae cuánto necesita el menú de cada producto («600 g»); solo al
+   comprar la lista propia, no la de un enlace recibido */
+export function crearCompra(lista, libres, firma, urgencias = {}, nombre = '', pide = {}) {
   const lineas = [];
 
   for (const [id, cant] of Object.entries(lista)) {
@@ -44,6 +46,7 @@ export function crearCompra(lista, libres, firma, urgencias = {}, nombre = '') {
     lineas.push({
       k: 'p', id: p.id, n: p.n, c: p.c, e: p.e || '',
       urg: urgencias[id] || null,
+      ...(pide[id] ? { pide: pide[id] } : {}),
       cant, hecho: false, precio: null
     });
   }

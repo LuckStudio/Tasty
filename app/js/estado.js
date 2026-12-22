@@ -6,8 +6,8 @@
    porque están suscritas.
    ============================================================ */
 
-import { CATALOGO } from '../datos/catalogo.js?v=40';
-import { datos, guardar } from './almacen.js?v=40';
+import { CATALOGO } from '../datos/catalogo.js?v=42';
+import { datos, guardar } from './almacen.js?v=42';
 
 /* ------------------------------------------------------------
    EL CATÁLOGO ES VIVO
@@ -80,6 +80,9 @@ function avisar() {
     activa.libres = datos.libres;
     activa.urgencia = datos.urgencia;
   }
+  /* Lo que ya no está en la lista deja de necesitarse */
+  const nec = datos.necesita?.[datos.listaActiva];
+  if (nec) for (const id of Object.keys(nec)) if (!(datos.lista[id] > 0)) delete nec[id];
   guardar();
   oyentes.forEach(fn => fn(datos));
 }
@@ -102,6 +105,24 @@ export function seleccionados() {
     .filter(([, c]) => c > 0)
     .map(([id, c]) => ({ producto: POR_ID[id], cantidad: c }))
     .filter(x => x.producto);
+}
+
+/* Cuánto pide el menú de un producto de la lista: { cant, unidad } con
+   la unidad mínima (g, ml o ud), o null si no se sabe */
+export function necesidadDe(id) {
+  const x = datos.necesita?.[datos.listaActiva]?.[id];
+  return x?.cant > 0 && datos.lista[id] > 0 ? x : null;
+}
+
+export function anotarNecesidad(id, cant, unidad) {
+  if (!(cant > 0) || !unidad || !(datos.lista[id] > 0)) return;
+  const n = ((datos.necesita ??= {})[datos.listaActiva] ??= {});
+  const ya = n[id];
+  /* Si se pide desde dos sitios (la semana y el bloque de hoy) vale el mayor:
+     el bloque forma parte de la semana y sumarlos contaría dos veces */
+  if (ya && ya.unidad === unidad && ya.cant >= cant) return;
+  n[id] = { cant: Math.round(cant * 100) / 100, unidad };
+  guardar();
 }
 
 /* ---------- escritura ---------- */

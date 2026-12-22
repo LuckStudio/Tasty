@@ -20,9 +20,9 @@
      escanear()            todo el recorrido
    ============================================================ */
 
-import { generar, hayClave } from './gemini.js?v=40';
-import { leerEnElMovil } from './lector-movil.js?v=40';
-import { normalizar } from './util.js?v=40';
+import { generar, hayClave } from './gemini.js?v=42';
+import { leerEnElMovil } from './lector-movil.js?v=42';
+import { normalizar, diaLocal } from './util.js?v=42';
 
 /* ---------- lo que se le pide a Gemini ---------- */
 
@@ -235,7 +235,7 @@ export function proponerTienda(texto, tiendas) {
    contexto.buscarAlias(tienda, texto) -> id | null es la memoria de
    equivalencias: lo que el usuario ya enlazó en esa cadena. */
 export function aBorrador(lectura, { productos, tiendas, buscarAlias: memoria }) {
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = diaLocal();
   const tienda = proponerTienda(lectura.tiendaTexto, tiendas);
   const porId = new Map(productos.map(p => [p.id, p]));
 

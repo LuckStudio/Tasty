@@ -7,11 +7,12 @@
    · si ya se enseñó la configuración de primera vez
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
+import { datos, guardar } from './almacen.js?v=42';
 
 const DIA = 86400000;
 export const DIAS_ENTRE_COPIAS = 30;
 const DIAS_DE_ESPERA = 7;           // al pulsar «más tarde»
+const DIAS_DE_PRUEBA = 7;           // recién estrenada no hay nada que perder
 
 /* ---------- personas ---------- */
 
@@ -42,13 +43,25 @@ function hayDatos() {
     || Object.keys(datos.despensa || {}).length > 0 || Object.keys(datos.menu || {}).length > 0;
 }
 
+/* Desde cuándo se usa la app: el primer arranque o la compra más antigua */
+export function anotarPrimerUso(ahora = new Date()) {
+  if (datos.ajustes.primerUso) return;
+  datos.ajustes.primerUso = ahora.toISOString();
+  guardar();
+}
+function desdeCuando(ahora) {
+  const fechas = [datos.ajustes?.primerUso, ...datos.tickets.map(t => t.fecha)]
+    .map(f => new Date(f).getTime()).filter(Number.isFinite);
+  return fechas.length ? Math.min(...fechas) : ahora;
+}
+
 /* Devuelve null si no toca avisar, o { dias } (null = nunca se ha hecho) */
 export function avisoDeCopia(ahora = Date.now()) {
   if (!hayDatos()) return null;
   const pospuesta = datos.ajustes?.copiaPospuesta;
   if (pospuesta && ahora < new Date(pospuesta).getTime()) return null;
   const u = ultimaCopia();
-  if (!u) return { dias: null };
+  if (!u) return ahora - desdeCuando(ahora) >= DIAS_DE_PRUEBA * DIA ? { dias: null } : null;
   const dias = Math.floor((ahora - new Date(u).getTime()) / DIA);
   return dias >= DIAS_ENTRE_COPIAS ? { dias } : null;
 }

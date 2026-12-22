@@ -6,12 +6,12 @@
    Cada tienda tiene su propia ruta, aunque sea de la misma cadena.
    ============================================================ */
 
-import { PRODUCTOS } from '../estado.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
+import { PRODUCTOS } from '../estado.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
 import { SECCION_POR_ID, seccionDe, rutaDe, moverSeccion, colocarSeccion, ocultarSeccion,
          copiarRuta, restablecerRuta, tieneRutaPropia, posicionEnOrden }
-  from '../secciones.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+  from '../secciones.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let raiz = null, tienda = null, volver = 'ajustes', alVolver = () => {};
 
@@ -149,8 +149,8 @@ export function pintarRuta() {
     </div>
 
     <div class="pr-chips" role="tablist" aria-label="Tienda">
-      ${tiendas.map(x => `<button role="tab" data-rt-tienda="${x.id}" aria-selected="${x.id === tienda}" aria-pressed="${x.id === tienda}">
-        <i style="background:${x.color}"></i>${esc(x.nombre)}</button>`).join('')}
+      ${tiendas.map(x => `<button role="tab" data-rt-tienda="${esc(x.id)}" aria-selected="${x.id === tienda}" aria-pressed="${x.id === tienda}">
+        <i style="background:${esc(x.color)}"></i>${esc(x.nombre)}</button>`).join('')}
     </div>
 
     <p class="rt-ayuda">Pon las secciones en el orden en que recorres <b>${esc(t?.nombre || '')}</b>. La lista de la compra se ordenará así.</p>

@@ -9,12 +9,12 @@
    desde Ajustes. Cada cambio se guarda en el momento.
    ============================================================ */
 
-import { personas, fijarPersonas, hayQueDarLaBienvenida, marcarBienvenida } from '../hogar.js?v=40';
-import { tiendasActivas, esFavorita, alternarFavorita } from '../tiendas.js?v=40';
-import { BASICOS_POR_DEFECTO, esBasico, fijarBasico } from '../basicos.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+import { personas, fijarPersonas, hayQueDarLaBienvenida, marcarBienvenida } from '../hogar.js?v=42';
+import { tiendasActivas, esFavorita, alternarFavorita } from '../tiendas.js?v=42';
+import { BASICOS_POR_DEFECTO, esBasico, fijarBasico } from '../basicos.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let fondo = null;
 
@@ -65,14 +65,14 @@ function pintar() {
         <h2><span>2</span> ¿Dónde soléis comprar?</h2>
         <p>Marca vuestros supermercados. Compararemos precios solo entre esos.</p>
         <div class="bv-chips">${tiendasActivas().map(t => `
-          <button data-bv-tienda="${t.id}" aria-pressed="${esFavorita(t.id)}" style="--marca:${t.color}"><i></i>${esc(t.nombre)}</button>`).join('')}</div>
+          <button data-bv-tienda="${esc(t.id)}" aria-pressed="${esFavorita(t.id)}" style="--marca:${esc(t.color)}"><i></i>${esc(t.nombre)}</button>`).join('')}</div>
       </section>
 
       <section>
         <h2><span>3</span> ¿Qué básicos hay siempre en casa?</h2>
         <p>Solo te los pediremos cuando se acaben, en vez de en cada lista.</p>
         <div class="bv-chips">${basicos.map(p => `
-          <button data-bv-basico="${p.id}" aria-pressed="${esBasico(p)}"><span class="bv-ico">${iconoHTML(p)}</span>${esc(p.n)}</button>`).join('')}</div>
+          <button data-bv-basico="${esc(p.id)}" aria-pressed="${esBasico(p)}"><span class="bv-ico">${iconoHTML(p)}</span>${esc(p.n)}</button>`).join('')}</div>
       </section>
 
       <button class="btn-principal" id="bv-listo">Empezar</button>

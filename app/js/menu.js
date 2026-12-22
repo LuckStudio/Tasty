@@ -17,15 +17,15 @@
    día concreto (datos.bloques[D] = { franjas: [{f, s}] }).
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { POR_ID } from './estado.js?v=40';
-import { sumar as sumarALista, cantidad as enLista } from './estado.js?v=40';
-import { recetaPorId } from './recetas.js?v=40';
-import { disponibilidad, esFalta } from './despensa.js?v=40';
-import { convertir, unidadNormal, cantidadACompra, precioDeCantidad } from './unidades.js?v=40';
-import { preciosDe, tiendaPreferida } from './precios.js?v=40';
-import { esBasico } from './basicos.js?v=40';
-import { personas } from './hogar.js?v=40';
+import { datos, guardar } from './almacen.js?v=42';
+import { POR_ID } from './estado.js?v=42';
+import { sumar as sumarALista, cantidad as enLista, anotarNecesidad } from './estado.js?v=42';
+import { recetaPorId } from './recetas.js?v=42';
+import { disponibilidad, esFalta } from './despensa.js?v=42';
+import { convertir, unidadNormal, cantidadACompra, precioDeCantidad } from './unidades.js?v=42';
+import { preciosDe, tiendaPreferida } from './precios.js?v=42';
+import { esBasico } from './basicos.js?v=42';
+import { personas } from './hogar.js?v=42';
 
 export const FRANJAS = [
   { id: 'desayuno', nombre: 'Desayuno', corto: 'DESAYUNO' },
@@ -115,7 +115,7 @@ export function anadirReceta(fecha, franja, idReceta, raciones = null) {
   const d = dia(fecha);
   const n = Math.max(1, Math.min(20, Math.round(raciones ?? personas())));
   const ya = d[franja].find(x => x.r === idReceta);
-  if (ya) ya.n = n;                                  // la misma receta no se repite en una franja
+  if (ya) { ya.n = n; delete ya.c; }                                  // la misma receta no se repite en una franja
   else if (d[franja].length >= 6) return { ok: false, error: 'Demasiadas recetas en una franja.' };
   else d[franja].push({ r: idReceta, n });
   delete d.fuera[franja];                            // si había «fuera», ya se cocina
@@ -139,6 +139,16 @@ export function fijarRaciones(fecha, franja, idReceta, raciones) {
   return true;
 }
 
+/* Ese plato ya está cocinado (o se corrige que no): sale de «lo que toca»
+   y sus ingredientes dejan de pedirse. x.c = el día en que se cocinó. */
+export function marcarCocinado(fecha, franja, idReceta, cuando = fechaISO()) {
+  const x = datos.menu?.[fecha]?.[franja]?.find(y => y.r === idReceta);
+  if (!x) return false;
+  if (cuando) x.c = cuando; else delete x.c;
+  avisar();
+  return true;
+}
+
 /* «Cena fuera»: ese día no se cocina esa franja */
 export function marcarFuera(fecha, franja, fuera = true) {
   if (!FECHA.test(fecha) || !FRANJA_POR_ID[franja]) return false;
@@ -154,9 +164,16 @@ export function copiarDia(desde, hasta) {
   if (!FECHA.test(desde) || !FECHA.test(hasta) || desde === hasta) return false;
   const o = diaDe(desde);
   if (FRANJAS.every(f => !o[f.id].length) && !Object.keys(o.fuera).length) return false;
-  datos.menu[hasta] = JSON.parse(JSON.stringify(o));
+  datos.menu[hasta] = sinCocinar(o);
   avisar();
   return true;
+}
+
+/* Una copia del plan es algo por cocinar, aunque el original ya se hiciera */
+function sinCocinar(d) {
+  const c = JSON.parse(JSON.stringify(d));
+  for (const f of FRANJAS) for (const x of c[f.id] || []) delete x.c;
+  return c;
 }
 
 /* Copia los 7 días de una semana a otra (sustituye lo que hubiera) */
@@ -167,7 +184,7 @@ export function copiarSemana(lunesOrigen, lunesDestino) {
     const o = sumarDias(lunesOrigen, i), d = sumarDias(lunesDestino, i);
     const origen = diaDe(o);
     const hay = FRANJAS.some(f => origen[f.id].length) || Object.keys(origen.fuera).length;
-    if (hay) { datos.menu[d] = JSON.parse(JSON.stringify(origen)); copiados++; }
+    if (hay) { datos.menu[d] = sinCocinar(origen); copiados++; }
     else if (datos.menu?.[d]) delete datos.menu[d];
   }
   avisar();
@@ -182,7 +199,7 @@ export function vaciarDia(fecha) {
    se ignora (no rompe el menú). */
 export function recetasDeFranja(fecha, franja) {
   return diaDe(fecha)[franja]
-    .map(x => ({ receta: recetaPorId(x.r), raciones: x.n }))
+    .map(x => ({ receta: recetaPorId(x.r), raciones: x.n, ...(x.c ? { cocinada: x.c } : {}) }))
     .filter(x => x.receta);
 }
 
@@ -328,6 +345,16 @@ export function faltasDe(lista, opciones = {}) {
 
 const tope = n => Math.max(1, Math.min(99, n));
 
+/* Lo que hay que comprar de un ingrediente, descontando lo de casa */
+function loQueFalta(f) {
+  if (f.sinCantidad || !(f.total > 0)) return 0;
+  if (f.estado === 'falta' && f.tengo?.cant > 0) {
+    const tengo = convertir(f.tengo.cant, f.tengo.unidad, f.unidad, POR_ID[f.id]);
+    if (tengo != null) return Math.max(0, f.total - tengo);
+  }
+  return f.total;
+}
+
 /* Unidades de compra (paquetes, bandejas, unidades…) que hacen falta de
    un ingrediente consolidado, descontando lo que ya hay en casa.
 
@@ -339,11 +366,7 @@ export function cantidadAComprar(f) {
   const p = f.id ? POR_ID[f.id] : null;
   if (!p || f.sinCantidad || !(f.total > 0)) return 1;
 
-  let necesito = f.total;
-  if (f.estado === 'falta' && f.tengo?.cant > 0) {
-    const tengo = convertir(f.tengo.cant, f.tengo.unidad, f.unidad, p);
-    if (tengo != null) necesito = Math.max(0, f.total - tengo);
-  }
+  const necesito = loQueFalta(f);
   if (!(necesito > 0)) return 1;
 
   const fila = preciosDe(f.id).find(x => x.cantidad > 0 && x.unidad);
@@ -398,9 +421,10 @@ export function disponibilidadReceta(receta, raciones = null) {
 export function faltasALaLista(lista, opciones = {}) {
   let anadidos = 0, yaEstaban = 0, sinSaber = 0, unidades = 0;
   for (const f of itemsFaltantes(lista, opciones)) {
-    if (enLista(f.id) > 0) { yaEstaban++; continue; }
+    if (enLista(f.id) > 0) { yaEstaban++; anotarNecesidad(f.id, loQueFalta(f), f.unidad); continue; }
     const n = cantidadAComprar(f);
     sumarALista(f.id, n);
+    anotarNecesidad(f.id, loQueFalta(f), f.unidad);
     anadidos++; unidades += n;
     if (f.estado === 'desconocido') sinSaber++;
   }
@@ -411,7 +435,7 @@ export function faltasALaLista(lista, opciones = {}) {
 export function consolidarSemana(fechas) {
   const recetas = [];
   for (const f of fechas) {
-    for (const franja of FRANJAS) recetas.push(...recetasDeFranja(f, franja.id));
+    for (const franja of FRANJAS) recetas.push(...recetasDeFranja(f, franja.id).filter(x => !x.cocinada));
   }
   return consolidar(recetas);
 }
@@ -420,11 +444,12 @@ export function consolidarSemana(fechas) {
 
 export function tocaHoy(fechaD = fechaISO()) {
   const bloque = bloqueDe(fechaD);
-  const recetas = bloque.flatMap(x => x.recetas.map(r => ({ ...r, fecha: x.fecha, franja: x.franja })));
+  const todas = bloque.flatMap(x => x.recetas.map(r => ({ ...r, fecha: x.fecha, franja: x.franja })));
+  const recetas = todas.filter(x => !x.cocinada);
   const cons = consolidar(recetas);
   const manana = bloqueDe(sumarDias(fechaD, 1)).flatMap(x => x.recetas.map(r => r.receta.nombre));
   return {
-    fecha: fechaD, bloque, recetas, consolidado: cons,
+    fecha: fechaD, bloque, recetas, hechas: todas.filter(x => x.cocinada), consolidado: cons,
     resumen: resumenConsolidado(cons),
     faltas: cons.filter(x => x.id && esFalta(x.estado)),
     mananaNombres: [...new Set(manana)]

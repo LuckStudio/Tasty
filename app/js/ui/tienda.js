@@ -5,11 +5,11 @@
    y estima el total con sus precios. Se recuerda la última usada.
    ============================================================ */
 
-import { compraActual } from '../compra.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID, inicialesTienda } from '../tiendas.js?v=40';
+import { compraActual } from '../compra.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID, inicialesTienda } from '../tiendas.js?v=42';
 import { estimarLineas, ordenarTiendas, ultimaTienda, ultimaVez, textoHace, resumenRuta }
-  from '../ruta.js?v=40';
-import { euros, esc, tap } from '../util.js?v=40';
+  from '../ruta.js?v=42';
+import { euros, esc, tap } from '../util.js?v=42';
 
 let raiz = null, elegida = null, cb = {};
 
@@ -64,7 +64,7 @@ export function pintarTienda() {
         const ruta = resumenRuta(t.id, 4);
         const marcada = t.id === elegida;
         return `
-        <button class="tn-card" role="radio" aria-checked="${marcada}" data-tn-id="${t.id}" style="--marca:${t.color}">
+        <button class="tn-card" role="radio" aria-checked="${marcada}" data-tn-id="${esc(t.id)}" style="--marca:${esc(t.color)}">
           <span class="tn-sello" aria-hidden="true">${esc(inicialesTienda(t.id))}</span>
           <span class="tn-texto">
             <b>${esc(t.nombre)}</b>

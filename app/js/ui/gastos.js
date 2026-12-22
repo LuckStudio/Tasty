@@ -5,25 +5,25 @@
    ============================================================ */
 
 import { listaTickets, ticketPorId, borrarTicket, validarTicket,
-         importarTicket, crearTicketManual, actualizarTicket,
+         importarTicket, crearTicketManual, compraParecida, actualizarTicket,
          buscarProductos, pendientes, pendientesSugeridos,
          descartarPendiente, resumenGasto, UMBRAL_SUGERENCIA }
-  from '../gastos.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { POR_ID } from '../estado.js?v=40';
-import { aNumero } from '../precios.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { pintarStats, fijarPeriodo } from './stats.js?v=40';
-import { escanear } from '../escaner.js?v=40';
-import { hayClave } from '../gemini.js?v=40';
-import { buscarAlias, aprenderAlias } from '../alias.js?v=40';
-import { abrirCantidad } from './cantidad.js?v=40';
-import { preciosDe } from '../precios.js?v=40';
-import { formatearCantidad } from '../unidades.js?v=40';
+  from '../gastos.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { POR_ID } from '../estado.js?v=42';
+import { aNumero } from '../precios.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { pintarStats, fijarPeriodo } from './stats.js?v=42';
+import { escanear } from '../escaner.js?v=42';
+import { hayClave } from '../gemini.js?v=42';
+import { buscarAlias, aprenderAlias } from '../alias.js?v=42';
+import { abrirCantidad } from './cantidad.js?v=42';
+import { preciosDe } from '../precios.js?v=42';
+import { formatearCantidad } from '../unidades.js?v=42';
 import { abrirRevision, cerrarRevision, pintarRevision, clicRevision, entradaRevision }
-  from './revision.js?v=40';
-import { PRODUCTOS } from '../estado.js?v=40';
-import { euros, tap, esc, $ } from '../util.js?v=40';
+  from './revision.js?v=42';
+import { PRODUCTOS } from '../estado.js?v=42';
+import { euros, tap, esc, $, diaLocal, mesLocal } from '../util.js?v=42';
 
 let raiz;
 let pantalla = 'lista';        // lista | importar | editor | stats | escaneo | revision
@@ -35,7 +35,7 @@ let sugerencias = [];
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio',
                'agosto','septiembre','octubre','noviembre','diciembre'];
 
-function hoy() { return new Date().toISOString().slice(0, 10); }
+function hoy() { return diaLocal(); }
 
 function nuevoBorrador() {
   return { id: null, tienda: null, fecha: hoy(), pago: 'tarjeta', lineas: [] };
@@ -46,7 +46,7 @@ function borradorDe(t) {
   return {
     id: t.id,
     tienda: t.tienda,
-    fecha: t.fecha.slice(0, 10),
+    fecha: diaLocal(t.fecha),
     pago: t.pago || 'tarjeta',
     lineas: t.lineas.map(l => ({
       id: l.id, n: l.n, c: l.c, cant: l.cant, precio: l.precio, q: l.q, pb: l.pb
@@ -236,8 +236,26 @@ function actualizarTotalBorrador() {
   nodo.textContent = euros(t);
 }
 
-function guardarBorrador() {
+function guardarBorrador(seguro = false) {
   const editando = !!borrador.id;
+
+  /* Guardar dos veces el mismo ticket duplicaría el gasto y la despensa */
+  const igual = !editando && !seguro && compraParecida(borrador);
+  if (igual) {
+    const mio = borrador;
+    document.dispatchEvent(new CustomEvent('abrir-hoja', { detail: {
+      titulo: 'Esta compra parece que ya está guardada',
+      opciones: [
+        { texto: 'No guardarla otra vez',
+          nota: `Ya tienes una de ${TIENDA_POR_ID[igual.tienda]?.nombre || igual.tiendaTexto || 'ese día'} por ${euros(igual.total)}, con ${igual.lineas.length} ${igual.lineas.length === 1 ? 'producto' : 'productos'}`,
+          accion: () => { cerrarRevision(); pantalla = 'lista'; borrador = null; pintarGastos(); aviso('No se ha guardado: ya estaba'); } },
+        { texto: 'Es otra compra, guardarla', nota: 'Contará aparte en los gastos',
+          accion: () => { if (borrador === mio) guardarBorrador(true); } },
+        { texto: 'Seguir revisando' }
+      ] } }));
+    return;
+  }
+
   const r = editando
     ? actualizarTicket(borrador.id, borrador)
     : crearTicketManual(borrador);
@@ -420,8 +438,8 @@ function pintarSugerencias(texto) {
 
   nodo.innerHTML = `
     ${sugerencias.map(p => `
-      <button class="ga-sug" data-sug="${p.id}">
-        <span class="res-icono">${iconoHTML(p)}</span>${p.n}
+      <button class="ga-sug" data-sug="${esc(p.id)}">
+        <span class="res-icono">${iconoHTML(p)}</span>${esc(p.n)}
       </button>`).join('')}
     <button class="ga-sug ga-sug-libre" id="ga-libre">
       <span class="res-icono" aria-hidden="true">＋</span>
@@ -477,7 +495,7 @@ export function pintarGastos() {
     ${sug.length ? `
       <div class="ga-aviso">
         <b>${sug.length === 1 ? 'Un producto se repite' : `${sug.length} productos se repiten`}</b>
-        <p>${sug.map(p => p.nombre).join(', ')}.
+        <p>${esc(sug.map(p => p.nombre).join(', '))}.
         ${sug.length === 1
           ? `Ha aparecido en ${UMBRAL_SUGERENCIA} compras o más sin estar
              en el catálogo. Merece la pena añadirlo.`
@@ -490,12 +508,12 @@ export function pintarGastos() {
         <h2>Por catalogar · ${pend.length}</h2>
         ${pend.map(p => `
           <div class="ga-pend">
-            <span>${p.nombre}
+            <span>${esc(p.nombre)}
               <em>${p.veces} ${p.veces === 1 ? 'vez' : 'veces'}${
                 p.tiendas.length ? ' · ' + p.tiendas
                   .map(t => TIENDA_POR_ID[t]?.nombre || t).join(', ') : ''}</em></span>
             ${p.precio != null ? `<b>${euros(p.precio)}</b>` : ''}
-            <button data-descartar="${p.clave}" aria-label="Descartar ${p.nombre}">×</button>
+            <button data-descartar="${esc(p.clave)}" aria-label="Descartar ${esc(p.nombre)}">×</button>
           </div>`).join('')}
         <p class="ga-nota">Se añaden al catálogo desde el editor, en la Fase 6.
         Mientras tanto quedan apuntados aquí para no olvidarlos.</p>
@@ -513,12 +531,12 @@ export function pintarGastos() {
 function porMeses(tickets) {
   const grupos = new Map();
   for (const t of tickets) {
-    const k = t.fecha.slice(0, 7);
+    const k = mesLocal(t.fecha);
     if (!grupos.has(k)) grupos.set(k, []);
     grupos.get(k).push(t);
   }
 
-  const mesActual = new Date().toISOString().slice(0, 7);
+  const mesActual = mesLocal();
   let html = '';
 
   for (const [k, lista] of grupos) {
@@ -545,15 +563,15 @@ function filaTicket(t) {
   return `
         <div class="ga-fila" ${t.tienda
           ? `style="--marca:${TIENDA_POR_ID[t.tienda]?.color || 'var(--muted)'}"` : ''}>
-          <button data-ver-ticket="${t.id}">
+          <button data-ver-ticket="${esc(t.id)}">
             <span>${fechaCorta(t.fecha)}
               <em>${nombreDeTicket(t)}
                   · ${t.lineas.length} art.${t.editado ? ' · editado' : ''}</em></span>
             <b>${euros(t.total)}</b>
           </button>
-          <button class="ga-icono" data-editar-ticket="${t.id}"
+          <button class="ga-icono" data-editar-ticket="${esc(t.id)}"
                   aria-label="Editar compra">✎</button>
-          <button class="ga-borrar" data-borrar-ticket="${t.id}"
+          <button class="ga-borrar" data-borrar-ticket="${esc(t.id)}"
                   aria-label="Borrar compra">×</button>
         </div>`;
 }
@@ -598,8 +616,8 @@ function pintarEditor() {
       <h2>Supermercado</h2>
       <div class="cmp-tiendas">
         ${tiendasActivas().map(t => `
-          <button data-ed-tienda="${t.id}" style="--marca:${t.color}"
-                  aria-pressed="${borrador.tienda === t.id}">${t.nombre}</button>`).join('')}
+          <button data-ed-tienda="${esc(t.id)}" style="--marca:${esc(t.color)}"
+                  aria-pressed="${borrador.tienda === t.id}">${esc(t.nombre)}</button>`).join('')}
       </div>
 
       <p class="fi-label" style="margin-top:1.2rem">Fecha</p>

@@ -14,12 +14,12 @@
    veces, la app lo señala para que lo añadas.
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=40';
-import { POR_ID, PRODUCTOS } from './estado.js?v=40';
-import { aprenderDeTicket } from './precios.js?v=40';
-import { nuevoId, normalizar } from './util.js?v=40';
-import { unidadNormal } from './unidades.js?v=40';
-import { desdeTicket } from './despensa.js?v=40';
+import { datos, guardar } from './almacen.js?v=42';
+import { POR_ID, PRODUCTOS } from './estado.js?v=42';
+import { aprenderDeTicket } from './precios.js?v=42';
+import { nuevoId, normalizar, limpiarDeFuera, diaLocal, mesLocal } from './util.js?v=42';
+import { unidadNormal } from './unidades.js?v=42';
+import { desdeTicket } from './despensa.js?v=42';
 
 /* A partir de cuántas apariciones se sugiere catalogar */
 export const UMBRAL_SUGERENCIA = 3;
@@ -125,7 +125,7 @@ export function borrarTicket(id) {
 export function validarTicket(texto) {
   let datosTicket;
   try {
-    datosTicket = JSON.parse(String(texto).trim());
+    datosTicket = limpiarDeFuera(JSON.parse(String(texto).trim()));
   } catch {
     return { ok: false, error: 'Eso no es un ticket. Copia el texto entero, sin cortarlo.' };
   }
@@ -201,6 +201,31 @@ export function importarTicket(ticket) {
   return { ok: true, aprendidos, nuevos, ticket };
 }
 
+/* El día elegido, con la hora (local) que ya tenía la compra */
+function conHoraDe(dia, anterior) {
+  const h = new Date(anterior), hay = !isNaN(h.getTime());
+  const [y, m, d] = dia.split('-').map(Number);
+  return new Date(y, m - 1, d, hay ? h.getHours() : 12, hay ? h.getMinutes() : 0).toISOString();
+}
+
+/* ¿Está ya guardada esta compra? Pasa al escanear dos veces el mismo
+   ticket, o al escanear el de una compra que ya se cerró en el súper.
+   Mismo día y tienda compatible, y además el mismo total o casi los
+   mismos productos. Devuelve la compra guardada, o null. */
+export function compraParecida({ tienda, fecha, lineas }) {
+  const dia = fecha || diaLocal();
+  const total = Math.round((lineas || []).reduce((a, l) => a + (l.precio ?? 0), 0) * 100) / 100;
+  const ids = new Set((lineas || []).map(l => l.id).filter(Boolean));
+  return datos.tickets.find(t => {
+    if (diaLocal(t.fecha) !== dia) return false;
+    if (tienda && t.tienda && tienda !== t.tienda) return false;
+    if (total > 0 && Math.abs((t.total || 0) - total) < 0.005) return true;
+    const suyos = new Set(t.lineas.map(l => l.id).filter(Boolean));
+    const comunes = [...ids].filter(x => suyos.has(x)).length;
+    return comunes >= 3 && comunes / Math.max(ids.size, suyos.size) >= 0.7;
+  }) || null;
+}
+
 /* ---------- editar un ticket existente ---------- */
 
 /* Se reescribe entero en su sitio, conservando el id y la fecha
@@ -231,7 +256,7 @@ export function actualizarTicket(id, { tienda, fecha, pago, lineas }) {
     tienda: tienda || null,
     pago: pago || anterior.pago || 'tarjeta',
     fecha: fecha
-      ? new Date(fecha + 'T' + (anterior.fecha.slice(11, 16) || '12:00')).toISOString()
+      ? conHoraDe(fecha, anterior.fecha)
       : anterior.fecha,
     total: Math.round(limpias.reduce((a, l) => a + (l.precio ?? 0), 0) * 100) / 100,
     lineas: limpias,
@@ -295,9 +320,9 @@ export function buscarProductos(texto, limite = 8) {
 
 export function resumenGasto() {
   const ahora = new Date();
-  const mes = ahora.toISOString().slice(0, 7);
+  const mes = mesLocal(ahora);
 
-  const delMes = datos.tickets.filter(t => t.fecha.slice(0, 7) === mes);
+  const delMes = datos.tickets.filter(t => mesLocal(t.fecha) === mes);
   const total = delMes.reduce((a, t) => a + (t.total || 0), 0);
 
   return {

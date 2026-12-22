@@ -12,7 +12,7 @@
         preparada de otra forma y se queda la mejor
    ============================================================ */
 
-import { interpretarTicket, unirLecturas, conciliar, cuadraLectura } from './ticket-texto.js?v=40';
+import { interpretarTicket, unirLecturas, conciliar, cuadraLectura } from './ticket-texto.js?v=42';
 
 let trabajador = null;       // promesa del worker, para no crearlo dos veces
 let alAvanzar = null;

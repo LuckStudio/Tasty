@@ -5,14 +5,14 @@
    añadir a la lista con un toque.
    ============================================================ */
 
-import { PRODUCTOS, cantidad, sumar } from '../estado.js?v=40';
-import { preciosDe, SUFIJO_BASE } from '../precios.js?v=40';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
-import { SECCIONES, seccionDe } from '../secciones.js?v=40';
-import { buscarProductos, textoFormato } from '../busqueda.js?v=40';
-import { iconoHTML } from '../iconos.js?v=40';
-import { stockDe, textoStock } from '../despensa.js?v=40';
-import { esc, tap } from '../util.js?v=40';
+import { PRODUCTOS, cantidad, sumar } from '../estado.js?v=42';
+import { preciosDe, SUFIJO_BASE } from '../precios.js?v=42';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=42';
+import { SECCIONES, seccionDe } from '../secciones.js?v=42';
+import { buscarProductos, textoFormato } from '../busqueda.js?v=42';
+import { iconoHTML } from '../iconos.js?v=42';
+import { stockDe, textoStock } from '../despensa.js?v=42';
+import { esc, tap } from '../util.js?v=42';
 
 let raiz = null;
 const f = { texto: '', tienda: null, seccion: null, orden: 'nombre' };
@@ -70,7 +70,7 @@ function tarjeta({ p, fila, enLista, sinPrecioEnTienda }) {
   const base = fila?.base != null && p.u !== 'ud' ? `${fmt(fila.base)} €${SUFIJO_BASE[p.u] || ''}` : '';
   return `
   <article class="pr-card">
-    <button class="pr-foto" data-pr-ficha="${p.id}" aria-label="Ficha de ${esc(p.n)}">
+    <button class="pr-foto" data-pr-ficha="${esc(p.id)}" aria-label="Ficha de ${esc(p.n)}">
       ${enLista ? `<span class="pr-badge">EN LA LISTA: ${enLista}</span>` : ''}
       <span class="pr-ico">${iconoHTML(p)}</span>
     </button>
@@ -81,7 +81,7 @@ function tarjeta({ p, fila, enLista, sinPrecioEnTienda }) {
       <div class="pr-precios">${precio != null
         ? `<span class="pr-precio">${fmt(precio)} €</span>${base ? `<small>${base}</small>` : ''}`
         : `<small class="pr-sin">${sinPrecioEnTienda ? 'Sin precio en ' + esc(TIENDA_POR_ID[f.tienda]?.nombre || 'esta tienda') : 'Sin precio'}</small>`}</div>
-      <button class="pr-mas" data-pr-mas="${p.id}" aria-label="Añadir ${esc(p.n)} a la lista">+</button>
+      <button class="pr-mas" data-pr-mas="${esc(p.id)}" aria-label="Añadir ${esc(p.n)} a la lista">+</button>
     </div>
   </article>`;
 }
@@ -115,12 +115,12 @@ export function pintarProductos() {
     </div>
     <div class="pr-chips" role="group" aria-label="Supermercado">
       <button data-pr-tienda="" aria-pressed="${!f.tienda}"><i style="background:var(--muted)"></i>Todas</button>
-      ${tiendasActivas().map(t => `<button data-pr-tienda="${t.id}" aria-pressed="${f.tienda === t.id}">
-        <i style="background:${t.color}"></i>${esc(t.nombre)}</button>`).join('')}
+      ${tiendasActivas().map(t => `<button data-pr-tienda="${esc(t.id)}" aria-pressed="${f.tienda === t.id}">
+        <i style="background:${esc(t.color)}"></i>${esc(t.nombre)}</button>`).join('')}
     </div>
     <div class="pr-chips pr-secciones" role="group" aria-label="Sección">
       <button data-pr-seccion="" aria-pressed="${!f.seccion}">Todas las secciones</button>
-      ${SECCIONES.map(s => `<button data-pr-seccion="${s.id}" aria-pressed="${f.seccion === s.id}">${esc(s.nombre)}</button>`).join('')}
+      ${SECCIONES.map(s => `<button data-pr-seccion="${esc(s.id)}" aria-pressed="${f.seccion === s.id}">${esc(s.nombre)}</button>`).join('')}
     </div>
     <div id="pr-resultados">${listaHTML()}</div>`;
 }

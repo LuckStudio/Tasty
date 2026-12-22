@@ -5,8 +5,8 @@
 import { DIAS, recordatorios, crearRecordatorio, editarRecordatorio,
          borrarRecordatorio, textoProxima, textoDias, estadoPermiso,
          pedirPermiso, necesitaInstalarse, enPantallaDeInicio,
-         soportaNotificaciones } from '../recordatorios.js?v=40';
-import { $, tap } from '../util.js?v=40';
+         soportaNotificaciones } from '../recordatorios.js?v=42';
+import { $, tap, esc } from '../util.js?v=42';
 
 let raiz;
 let editando = null;              // id, 'nuevo' o null
@@ -143,13 +143,13 @@ export function pintarRecordatorios() {
       <div class="aj-bloque">
         ${lista.map(r => `
           <div class="rc-fila" data-off="${!r.activo}">
-            <button class="rc-n" data-rc-editar="${r.id}">
-              ${r.texto}
+            <button class="rc-n" data-rc-editar="${esc(r.id)}">
+              ${esc(r.texto)}
               <em>${textoDias(r)} · ${String(r.hora).padStart(2, '0')}:${
                 String(r.minuto).padStart(2, '0')}</em>
               <i>${r.activo ? textoProxima(r) : 'Pausado'}</i>
             </button>
-            <button class="rc-off" data-rc-activo="${r.id}"
+            <button class="rc-off" data-rc-activo="${esc(r.id)}"
                     aria-label="${r.activo ? 'Pausar' : 'Activar'}">
               ${r.activo ? '||' : '▶'}
             </button>
@@ -237,9 +237,9 @@ function pintarEditor() {
       <p class="fi-label">Qué días</p>
       <div class="rc-dias">
         ${DIAS.map(d => `
-          <button data-rc-dia="${d.id}"
+          <button data-rc-dia="${esc(d.id)}"
                   aria-pressed="${diasElegidos.includes(d.id)}"
-                  aria-label="${d.nombre}">${d.corto}</button>`).join('')}
+                  aria-label="${esc(d.nombre)}">${esc(d.corto)}</button>`).join('')}
       </div>
 
       <p class="fi-label" style="margin-top:1.3rem">A qué hora</p>
@@ -247,7 +247,7 @@ function pintarEditor() {
 
       <p class="fi-label" style="margin-top:1.3rem">Texto del aviso</p>
       <input class="ga-fecha" id="rc-texto" type="text"
-             value="${(r.texto || '').replace(/"/g, '&quot;')}"
+             value="${esc(r.texto)}"
              placeholder="Toca hacer la compra" autocomplete="off">
     </div>
 

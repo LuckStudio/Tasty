@@ -21,6 +21,8 @@
    en unos 90 caracteres.
    ============================================================ */
 
+import { limpiarDeFuera } from './util.js?v=42';
+
 export function codificar(lista, libres = [], urgencias = {}, nombre = '') {
   const productos = Object.entries(lista)
     .filter(([, cant]) => cant > 0)
@@ -76,7 +78,8 @@ export function decodificar(fragmento) {
     urgencias[id] = `20${fecha.slice(0, 2)}-${fecha.slice(2, 4)}-${fecha.slice(4, 6)}`;
   }
 
-  return { lista, libres, urgencias, nombre: nombre.trim() };
+  /* El enlace lo escribe quien lo manda: nada de lo que trae se da por bueno */
+  return limpiarDeFuera({ lista, libres, urgencias, nombre: nombre.trim() });
 }
 
 /* Lee el hash actual y devuelve qué modo pide la URL.
