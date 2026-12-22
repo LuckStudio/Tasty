@@ -14,4 +14,7 @@ jobs:
       - name: Pruebas
         run: for t in tests/*.test.mjs; do node "$t" || exit 1; done
       - name: Versiones y precarga coherentes
-        run: python3 app/versionar.py "$(grep -o 'v=[0-9]*' app/index.html | head -1 | cut -d= -f2)"
+        working-directory: app
+        run: |
+          python3 versionar.py "$(grep -oE '[?]v=[0-9]+' index.html | head -1 | cut -d= -f2)"
+          git diff --exit-code
