@@ -16,11 +16,11 @@
               haber puesto delante el botón de exportar.
    ============================================================ */
 
-import { datos, guardar, borrarTodo } from './almacen.js?v=39';
-import { reconstruirCatalogo, POR_ID } from './estado.js?v=39';
-import { reconstruirTiendas, TIENDA_POR_ID } from './tiendas.js?v=39';
-import { CATALOGO_VERSION } from '../datos/catalogo.js?v=39';
-import { importarRecetas } from './recetas.js?v=39';
+import { datos, guardar, borrarTodo } from './almacen.js?v=40';
+import { reconstruirCatalogo, POR_ID } from './estado.js?v=40';
+import { reconstruirTiendas, TIENDA_POR_ID } from './tiendas.js?v=40';
+import { CATALOGO_VERSION } from '../datos/catalogo.js?v=40';
+import { importarRecetas } from './recetas.js?v=40';
 
 export const FORMATO = 'lista-compra-luckstudio-copia';
 

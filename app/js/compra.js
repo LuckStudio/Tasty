@@ -11,13 +11,13 @@
    donde se dejó (cerrar la app en mitad del súper no borra nada).
    ============================================================ */
 
-import { nuevoId } from './util.js?v=39';
-import { POR_ID } from './estado.js?v=39';
-import { aprenderDeTicket, preciosDe } from './precios.js?v=39';
-import { recordarTienda } from './ruta.js?v=39';
-import { desdeTicket } from './despensa.js?v=39';
-import { registrarPendientes } from './gastos.js?v=39';
-import { datos, guardar } from './almacen.js?v=39';
+import { nuevoId } from './util.js?v=40';
+import { POR_ID } from './estado.js?v=40';
+import { aprenderDeTicket, preciosDe } from './precios.js?v=40';
+import { recordarTienda } from './ruta.js?v=40';
+import { desdeTicket } from './despensa.js?v=40';
+import { registrarPendientes } from './gastos.js?v=40';
+import { datos, guardar } from './almacen.js?v=40';
 const oyentes = new Set();
 
 export function suscribirCompra(fn) {

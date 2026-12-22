@@ -5,8 +5,8 @@
 import { DIAS, recordatorios, crearRecordatorio, editarRecordatorio,
          borrarRecordatorio, textoProxima, textoDias, estadoPermiso,
          pedirPermiso, necesitaInstalarse, enPantallaDeInicio,
-         soportaNotificaciones } from '../recordatorios.js?v=39';
-import { $, tap } from '../util.js?v=39';
+         soportaNotificaciones } from '../recordatorios.js?v=40';
+import { $, tap } from '../util.js?v=40';
 
 let raiz;
 let editando = null;              // id, 'nuevo' o null

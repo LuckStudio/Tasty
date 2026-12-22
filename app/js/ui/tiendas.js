@@ -6,8 +6,8 @@
 import { TIENDAS, TIENDA_POR_ID, COLORES_TIENDA, crearTienda,
          editarTienda, activarTienda, borrarTienda, seUsaTienda,
          moverTienda, inicialesTienda, alternarFavorita,
-         hayFavoritas } from '../tiendas.js?v=39';
-import { $, tap } from '../util.js?v=39';
+         hayFavoritas } from '../tiendas.js?v=40';
+import { $, tap } from '../util.js?v=40';
 
 let raiz;
 let editando = null;        // id, 'nueva' o null

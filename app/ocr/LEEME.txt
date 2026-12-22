@@ -1,0 +1,9 @@
+LECTOR DE TEXTO DEL MÓVIL (sin clave, sin internet, sin enviar la foto)
+
+Tesseract.js 7.0.0 y tesseract.js-core 7.0.0 (licencia Apache 2.0, ver
+LICENSE-tesseract.txt) y los datos de español de @tesseract.js-data/spa
+4.0.0_best_int. Copiados tal cual de npm; no se editan a mano.
+
+No se cargan al abrir la app: solo la primera vez que alguien lee un ticket
+sin clave. Cada móvil baja UNA de las tres variantes de tesseract-core
+(la que soporte) y los datos de español: unos 6 MB una sola vez.

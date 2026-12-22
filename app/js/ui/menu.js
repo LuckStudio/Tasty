@@ -6,17 +6,17 @@
    varias recetas y un número de raciones.
    ============================================================ */
 
-import { recetas as todasLasRecetas, recetaPorId } from '../recetas.js?v=39';
+import { recetas as todasLasRecetas, recetaPorId } from '../recetas.js?v=40';
 import { FRANJAS, diaDe, recetasDeFranja, anadirReceta, quitarReceta, fijarRaciones,
          marcarFuera, copiarDia, copiarSemana, vaciarDia, semana, lunesDe, sumarDias, fechaISO,
          bloqueDe, consolidarSemana, faltasALaLista, disponibilidadReceta, FRANJA_POR_ID, cabeEnFranja, costeDe }
-  from '../menu.js?v=39';
+  from '../menu.js?v=40';
 import { imagenReceta, puntoReceta, diaCorto, diaLargo, diaNumero, mesCorto, nombreFranja,
-         pregunta, etiquetaDisponibilidad } from './receta-comun.js?v=39';
-import { mostrarAcaba } from './acaba.js?v=39';
-import { personas } from '../hogar.js?v=39';
-import { ultimaVezCocinada, textoHace } from '../cocina.js?v=39';
-import { normalizar, esc, tap } from '../util.js?v=39';
+         pregunta, etiquetaDisponibilidad } from './receta-comun.js?v=40';
+import { mostrarAcaba } from './acaba.js?v=40';
+import { personas } from '../hogar.js?v=40';
+import { ultimaVezCocinada, textoHace } from '../cocina.js?v=40';
+import { normalizar, esc, tap } from '../util.js?v=40';
 
 /* Los tres platos principales van en columnas; la merienda, en una franja fina debajo */
 const PRINCIPALES = ['desayuno', 'comida', 'cena'];

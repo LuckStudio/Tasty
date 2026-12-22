@@ -11,73 +11,73 @@
    ============================================================ */
 
 import { estado, suscribir, totalArticulos, cargarLista, vaciar,
-         fijarVista, seleccionados } from './estado.js?v=39';
+         fijarVista, seleccionados } from './estado.js?v=40';
 import { compraActual, crearCompra, descartarCompra,
-         suscribirCompra, fijarTienda as fijarTiendaCompra } from './compra.js?v=39';
+         suscribirCompra, fijarTienda as fijarTiendaCompra } from './compra.js?v=40';
 import { suscribirPrecios, cuantosPreciosHay, aprenderDeTicket }
-  from './precios.js?v=39';
-import { CATALOGO_VERSION } from '../datos/catalogo.js?v=39';
-import { leerHash, enlace, codificar } from './url.js?v=39';
-import { vigilarIconos } from './iconos.js?v=39';
-import { iniciarTema, fijarTema, temaActual, TEMAS, fijarAcentoTienda } from './tema.js?v=39';
-import { iniciarGrid, pintarGrid, fijarBusqueda } from './ui/grid.js?v=39';
-import { iniciarResumen, pintarResumen } from './ui/resumen.js?v=39';
+  from './precios.js?v=40';
+import { CATALOGO_VERSION } from '../datos/catalogo.js?v=40';
+import { leerHash, enlace, codificar } from './url.js?v=40';
+import { vigilarIconos } from './iconos.js?v=40';
+import { iniciarTema, fijarTema, temaActual, TEMAS, fijarAcentoTienda } from './tema.js?v=40';
+import { iniciarGrid, pintarGrid, fijarBusqueda } from './ui/grid.js?v=40';
+import { iniciarResumen, pintarResumen } from './ui/resumen.js?v=40';
 import { iniciarComprador, pintarComprador, pintarTicket,
-         fijarTicketVisible } from './ui/comprador.js?v=39';
-import { iniciarFicha, cerrarFicha } from './ui/ficha.js?v=39';
-import { iniciarGastos, pintarGastos, reiniciarGastos } from './ui/gastos.js?v=39';
-import { iniciarAdmin, pintarAdmin, reiniciarAdmin } from './ui/admin.js?v=39';
+         fijarTicketVisible } from './ui/comprador.js?v=40';
+import { iniciarFicha, cerrarFicha } from './ui/ficha.js?v=40';
+import { iniciarGastos, pintarGastos, reiniciarGastos } from './ui/gastos.js?v=40';
+import { iniciarAdmin, pintarAdmin, reiniciarAdmin } from './ui/admin.js?v=40';
 import { iniciarPanelPrecios, pintarPanel, reiniciarPanelPrecios }
-  from './ui/precios-panel.js?v=39';
+  from './ui/precios-panel.js?v=40';
 import { iniciarVistaTiendas, pintarTiendas, reiniciarTiendas }
-  from './ui/tiendas.js?v=39';
-import { suscribirTiendas, TIENDAS, TIENDA_POR_ID } from './tiendas.js?v=39';
-import { abrirEdicionTicket } from './ui/gastos.js?v=39';
+  from './ui/tiendas.js?v=40';
+import { suscribirTiendas, TIENDAS, TIENDA_POR_ID } from './tiendas.js?v=40';
+import { abrirEdicionTicket } from './ui/gastos.js?v=40';
 import { iniciarImportar, pintarImportar, reiniciarImportar }
-  from './ui/importar.js?v=39';
+  from './ui/importar.js?v=40';
 import { iniciarRecordatorios, pintarRecordatorios, reiniciarRecordatorios }
-  from './ui/recordatorios.js?v=39';
+  from './ui/recordatorios.js?v=40';
 import { programar, avisosPerdidos, recordatorios, estadoPermiso }
-  from './recordatorios.js?v=39';
+  from './recordatorios.js?v=40';
 import { suscribirReposicion, limpiarUrgenciasHuerfanas, sugerencias }
-  from './reposicion.js?v=39';
+  from './reposicion.js?v=40';
 import { iniciarVistaListas, pintarListas, reiniciarListas }
-  from './ui/listas.js?v=39';
+  from './ui/listas.js?v=40';
 import { listaActiva, listas, cambiarA, otrasConCosas, suscribirListas }
-  from './listas.js?v=39';
-import { iniciarCesta, pintarCesta, reiniciarCesta } from './ui/cesta.js?v=39';
-import { iniciarDieta, pintarDieta, reiniciarDieta, abrirEnDieta } from './ui/dieta.js?v=39';
-import { suscribirRecetas, resumenDieta, cargarPaquetesIncluidos } from './recetas.js?v=39';
-import { RECETAS_NOVIEMBRE } from '../datos/recetas-noviembre.js?v=39';
+  from './listas.js?v=40';
+import { iniciarCesta, pintarCesta, reiniciarCesta } from './ui/cesta.js?v=40';
+import { iniciarDieta, pintarDieta, reiniciarDieta, abrirEnDieta } from './ui/dieta.js?v=40';
+import { suscribirRecetas, resumenDieta, cargarPaquetesIncluidos } from './recetas.js?v=40';
+import { RECETAS_NOVIEMBRE } from '../datos/recetas-noviembre.js?v=40';
 import { copiaTexto, csvTickets, csvPrecios, descargar, nombreArchivo,
          validarCopia, fusionar, limpiarTodo, cuantoHay, suscribirDatos,
          borrarHistorialTickets }
-  from './datos-io.js?v=39';
-import { suscribirCatalogo, estadoCatalogo } from './catalogo-edit.js?v=39';
+  from './datos-io.js?v=40';
+import { suscribirCatalogo, estadoCatalogo } from './catalogo-edit.js?v=40';
 import { suscribirGastos, ticketPorId, resumenGasto,
-         pendientesSugeridos } from './gastos.js?v=39';
-import { iniciarAjustesGemini, pintarBloqueGemini } from './ui/escaner.js?v=39';
-import { abrirHistorial, iniciarHistorial, pintarHistorial } from './ui/historial.js?v=39';
-import { iniciarProductos, pintarProductos } from './ui/productos.js?v=39';
-import { iniciarBienvenida, mostrarBienvenidaSiToca } from './ui/bienvenida.js?v=39';
-import { iniciarDespensa, pintarDespensa, reiniciarDespensa } from './ui/despensa.js?v=39';
-import { personas, fijarPersonas, copiaHecha, ultimaCopia } from './hogar.js?v=39';
-import { textoHace as textoHaceCocina } from './cocina.js?v=39';
-import { iniciarHoy, pintarHoy, reiniciarHoy } from './ui/hoy.js?v=39';
-import { iniciarMenu, pintarMenu, reiniciarMenu, fechaDelMenu } from './ui/menu.js?v=39';
-import { abrirReceta, iniciarReceta, pintarReceta } from './ui/receta.js?v=39';
-import { iniciarAcaba, mostrarAcaba } from './ui/acaba.js?v=39';
-import { vigilarFotosDeReceta } from './ui/receta-comun.js?v=39';
-import { suscribirDespensa } from './despensa.js?v=39';
-import { suscribirMenu } from './menu.js?v=39';
-import { abrirRuta, iniciarRuta, pintarRuta } from './ui/ruta.js?v=39';
-import { iniciarTienda, pintarTienda, prepararTienda, tiendaElegida } from './ui/tienda.js?v=39';
-import { $, euros, tap } from './util.js?v=39';
+         pendientesSugeridos } from './gastos.js?v=40';
+import { iniciarAjustesGemini, pintarBloqueGemini } from './ui/escaner.js?v=40';
+import { abrirHistorial, iniciarHistorial, pintarHistorial } from './ui/historial.js?v=40';
+import { iniciarProductos, pintarProductos } from './ui/productos.js?v=40';
+import { iniciarBienvenida, mostrarBienvenidaSiToca } from './ui/bienvenida.js?v=40';
+import { iniciarDespensa, pintarDespensa, reiniciarDespensa } from './ui/despensa.js?v=40';
+import { personas, fijarPersonas, copiaHecha, ultimaCopia } from './hogar.js?v=40';
+import { textoHace as textoHaceCocina } from './cocina.js?v=40';
+import { iniciarHoy, pintarHoy, reiniciarHoy } from './ui/hoy.js?v=40';
+import { iniciarMenu, pintarMenu, reiniciarMenu, fechaDelMenu } from './ui/menu.js?v=40';
+import { abrirReceta, iniciarReceta, pintarReceta } from './ui/receta.js?v=40';
+import { iniciarAcaba, mostrarAcaba } from './ui/acaba.js?v=40';
+import { vigilarFotosDeReceta } from './ui/receta-comun.js?v=40';
+import { suscribirDespensa } from './despensa.js?v=40';
+import { suscribirMenu } from './menu.js?v=40';
+import { abrirRuta, iniciarRuta, pintarRuta } from './ui/ruta.js?v=40';
+import { iniciarTienda, pintarTienda, prepararTienda, tiendaElegida } from './ui/tienda.js?v=40';
+import { $, euros, tap } from './util.js?v=40';
 
 /* Sello de versión. Lo cambia versionar.py junto con las rutas,
    así que ver aquí un número viejo significa que el navegador está
    usando archivos antiguos. */
-export const VERSION_APP = '39';
+export const VERSION_APP = '40';
 
 let vistaActual = 'hoy';
 let modo = 'editor';

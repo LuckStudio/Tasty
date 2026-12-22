@@ -8,22 +8,22 @@ import { listaTickets, ticketPorId, borrarTicket, validarTicket,
          importarTicket, crearTicketManual, actualizarTicket,
          buscarProductos, pendientes, pendientesSugeridos,
          descartarPendiente, resumenGasto, UMBRAL_SUGERENCIA }
-  from '../gastos.js?v=39';
-import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=39';
-import { POR_ID } from '../estado.js?v=39';
-import { aNumero } from '../precios.js?v=39';
-import { iconoHTML } from '../iconos.js?v=39';
-import { pintarStats, fijarPeriodo } from './stats.js?v=39';
-import { escanear } from '../escaner.js?v=39';
-import { hayClave } from '../gemini.js?v=39';
-import { buscarAlias, aprenderAlias } from '../alias.js?v=39';
-import { abrirCantidad } from './cantidad.js?v=39';
-import { preciosDe } from '../precios.js?v=39';
-import { formatearCantidad } from '../unidades.js?v=39';
+  from '../gastos.js?v=40';
+import { tiendasActivas, TIENDA_POR_ID } from '../tiendas.js?v=40';
+import { POR_ID } from '../estado.js?v=40';
+import { aNumero } from '../precios.js?v=40';
+import { iconoHTML } from '../iconos.js?v=40';
+import { pintarStats, fijarPeriodo } from './stats.js?v=40';
+import { escanear } from '../escaner.js?v=40';
+import { hayClave } from '../gemini.js?v=40';
+import { buscarAlias, aprenderAlias } from '../alias.js?v=40';
+import { abrirCantidad } from './cantidad.js?v=40';
+import { preciosDe } from '../precios.js?v=40';
+import { formatearCantidad } from '../unidades.js?v=40';
 import { abrirRevision, cerrarRevision, pintarRevision, clicRevision, entradaRevision }
-  from './revision.js?v=39';
-import { PRODUCTOS } from '../estado.js?v=39';
-import { euros, tap, esc, $ } from '../util.js?v=39';
+  from './revision.js?v=40';
+import { PRODUCTOS } from '../estado.js?v=40';
+import { euros, tap, esc, $ } from '../util.js?v=40';
 
 let raiz;
 let pantalla = 'lista';        // lista | importar | editor | stats | escaneo | revision
@@ -76,7 +76,7 @@ export function iniciarGastos(nodo) {
     if (t.closest('#ga-esc-ajustes')) {
       document.dispatchEvent(new CustomEvent('ir-vista', { detail: 'ajustes' })); return;
     }
-    if (t.closest('#ga-esc-reintentar')) { pantalla = 'lista'; escaneo = null; pintarGastos(); return; }
+    if (t.closest('#ga-esc-reintentar')) { pantalla = 'lista'; escaneo = null; pintarGastos(); empezarEscaneo(); return; }
 
     const acepta = t.closest('[data-ed-aceptar]');
     if (acepta) {
@@ -279,13 +279,6 @@ function aviso(texto) {
 /* ---------- escanear ticket ---------- */
 
 function empezarEscaneo() {
-  if (!hayClave()) {
-    escaneo = { fase: 'error', codigo: 'sin-clave',
-      texto: 'Para leer tickets con una foto hace falta la clave gratuita de Gemini. Se pone una sola vez en Ajustes.' };
-    pantalla = 'escaneo';
-    pintarGastos();
-    return;
-  }
   $('#ga-foto', raiz)?.click();
 }
 
@@ -296,7 +289,13 @@ async function hacerEscaneo(fotos) {
 
   let r;
   try {
-    r = await escanear(fotos, { productos: PRODUCTOS, tiendas: tiendasActivas(), buscarAlias });
+    r = await escanear(fotos, { productos: PRODUCTOS, tiendas: tiendasActivas(), buscarAlias,
+      alProgreso: texto => {
+        if (pantalla !== 'escaneo' || escaneo?.fase !== 'leyendo') return;
+        escaneo.texto = texto;
+        const n = $('#ga-esc-texto', raiz);
+        if (n) n.textContent = texto;
+      } });
   } catch (e) {
     r = { ok: false, codigo: e.codigo, error: e.message || 'No he podido leer el ticket.' };
   }
@@ -327,14 +326,13 @@ function pintarEscaneo() {
   raiz.innerHTML = `
     <div class="res-cab">
       <h1>${leyendo ? 'Leyendo ticket' : 'No he podido leerlo'}</h1>
-      <p>${leyendo ? 'Gemini está leyendo los artículos' : 'Escanear ticket'}</p>
+      <p>${leyendo ? 'Suele tardar unos segundos' : 'Escanear ticket'}</p>
     </div>
-    <p class="ga-nota" role="status" style="padding:1.4rem var(--pad-x)">${esc(e.texto)}</p>
+    <p class="ga-nota" id="ga-esc-texto" role="status" style="padding:1.4rem var(--pad-x)">${esc(e.texto)}</p>
     ${leyendo ? '' : `
       <div class="res-acciones">
-        ${e.codigo === 'sin-clave' || e.codigo === 'clave'
-          ? '<button class="btn-principal" id="ga-esc-ajustes">Ir a Ajustes</button>'
-          : '<button class="btn-principal" id="ga-esc-reintentar">Volver</button>'}
+        <button class="btn-principal" id="ga-esc-reintentar">Probar con otra foto</button>
+        ${hayClave() ? '' : '<button class="btn-secundario" id="ga-esc-ajustes">Mejorar la lectura en Ajustes</button>'}
         <button class="btn-secundario" id="ga-nuevo">Apuntarlo a mano</button>
       </div>`}`;
 }
@@ -347,7 +345,7 @@ function avisoEscaneoHTML() {
   const sinEnlazar = borrador.lineas.filter(l => !l.id).length;
   return `
     <div class="ga-aviso" role="status">
-      <b>Leído con Gemini · revisa antes de guardar</b>
+      <b>${x.lector === 'movil' ? 'Leído en el móvil' : 'Leído con Gemini'} · revisa antes de guardar</b>
       <p>${borrador.lineas.length} artículos, suma ${euros(x.suma)}${
         x.totalLeido != null ? ` · el ticket dice ${euros(x.totalLeido)}` : ''}.
       ${x.cuadra === false

@@ -135,3 +135,5 @@
 .ct-teclado button:active { background: var(--papel); }
 .ct-ok { margin-top: 12px; min-height: 56px; }
 .ct-ok:disabled { opacity: 0.4; }
+
+.rv-lector { padding: 0.35rem var(--pad-x) 0; font-size: 0.78rem; line-height: 1.45; color: var(--muted-2); overflow-wrap: anywhere; }

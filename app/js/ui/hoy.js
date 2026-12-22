@@ -7,18 +7,18 @@
    ============================================================ */
 
 import { tocaHoy, fechaISO, sumarDias, franjasPorDefecto, franjasDeBloque, configurarBloque,
-         restablecerBloque, faltasALaLista, resumenConsolidado, FRANJAS } from '../menu.js?v=39';
+         restablecerBloque, faltasALaLista, resumenConsolidado, FRANJAS } from '../menu.js?v=40';
 import { imagenReceta, puntoReceta, diaLargo, diaNumero, mesCorto, relativo, nombreFranja }
-  from './receta-comun.js?v=39';
-import { nombreIngrediente } from '../recetas.js?v=39';
-import { colorDeReceta } from '../menu.js?v=39';
-import { formatearCantidad } from '../unidades.js?v=39';
-import { esFalta } from '../despensa.js?v=39';
-import { terminarDeCocinar, ultimaVezCocinada, textoHace as haceTiempo } from '../cocina.js?v=39';
-import { costeDe } from '../menu.js?v=39';
-import { avisoDeCopia, posponerAvisoDeCopia } from '../hogar.js?v=39';
-import { recordatorios, crearRecordatorio } from '../recordatorios.js?v=39';
-import { esc, tap } from '../util.js?v=39';
+  from './receta-comun.js?v=40';
+import { nombreIngrediente } from '../recetas.js?v=40';
+import { colorDeReceta } from '../menu.js?v=40';
+import { formatearCantidad } from '../unidades.js?v=40';
+import { esFalta } from '../despensa.js?v=40';
+import { terminarDeCocinar, ultimaVezCocinada, textoHace as haceTiempo } from '../cocina.js?v=40';
+import { costeDe } from '../menu.js?v=40';
+import { avisoDeCopia, posponerAvisoDeCopia } from '../hogar.js?v=40';
+import { recordatorios, crearRecordatorio } from '../recordatorios.js?v=40';
+import { esc, tap } from '../util.js?v=40';
 
 let raiz = null, cb = {};
 let pantalla = 'hoy';       // hoy | bloque

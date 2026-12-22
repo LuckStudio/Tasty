@@ -7,7 +7,7 @@
    abrir en oscuro.
    ============================================================ */
 
-import { acentoAccesible } from './color.js?v=39';
+import { acentoAccesible } from './color.js?v=40';
 
 const CLAVE = 'luckstudio_tema';
 

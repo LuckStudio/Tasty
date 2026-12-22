@@ -7,7 +7,7 @@
    · si ya se enseñó la configuración de primera vez
    ============================================================ */
 
-import { datos, guardar } from './almacen.js?v=39';
+import { datos, guardar } from './almacen.js?v=40';
 
 const DIA = 86400000;
 export const DIAS_ENTRE_COPIAS = 30;
